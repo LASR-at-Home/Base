@@ -31,12 +31,15 @@ CATEGORY_MAP = {
     },
     'dish': {
         'bowl', 'chopsticks', 'cup', 'fork', 'knife', 'mug',
-        'paper cup', 'plate', 'spoon', 'tea spoon', 'teaspoon', 'wine glass',
+        'plate', 'spoon', 'tea spoon', 'teaspoon', 'wine glass',
+    },
+    'trash': {
+        'paper cup',
     },
 }
 
 DISHWASHER_CATEGORIES = {"dish"}
-DEST_STR = {"dishwasher": "the dishwasher", "trash_bin": "the trash bin", "cabinet": "the cabinet"}
+DEST_STR = {"dishwasher": "the dishwasher", "trash_bin": "the trash bin", "cabinet": "the counter"}   # kitchen test: the cabinet pose is the counter
 
 # how to say a category: (one object, several objects)
 CAT_WORDS = {
@@ -47,6 +50,7 @@ CAT_WORDS = {
     "fruit": ("fruit", "fruit"),
     "vegetable": ("a vegetable", "vegetables"),
     "cleaning": ("a cleaning product", "cleaning products"),
+    "trash": ("trash", "trash"),
 }
 
 
@@ -65,9 +69,16 @@ def destination_of(category, trash_category="snack"):
         return None
     if category in DISHWASHER_CATEGORIES:
         return "dishwasher"
+    if category == "trash":
+        return "trash_bin"
     if trash_category and category == trash_category.lower():
         return "trash_bin"
     return "cabinet"
+
+
+def _in(dest):
+    """'on the counter', but 'in the dishwasher'."""
+    return "on" if dest in ("the counter", "the shelf") else "in"
 
 
 def _join(xs):
@@ -92,7 +103,7 @@ def announcement(names, trash_category="snack"):
         one, many = CAT_WORDS.get(cat, (cat, cat))
         dest = DEST_STR[destination_of(cat, trash_category)]
         if len(ns) == 1:
-            out.append(f"{the[0].upper() + the[1:]} is {one}, so it goes in {dest}.")
+            out.append(f"{the[0].upper() + the[1:]} is {one}, so it goes {_in(dest)} {dest}.")
         else:
-            out.append(f"{the[0].upper() + the[1:]} are {many}, so they go in {dest}.")
+            out.append(f"{the[0].upper() + the[1:]} are {many}, so they go {_in(dest)} {dest}.")
     return " ".join(out)

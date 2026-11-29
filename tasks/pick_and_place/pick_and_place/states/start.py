@@ -3,6 +3,7 @@ import yasmin_ros
 
 from std_msgs.msg import Empty
 from lasr_skills import Say, GoToLocation, DetectDoorOpening
+from pick_and_place.states.via_waypoint import ViaWaypoint
 
 
 class Start(yasmin.StateMachine):
@@ -72,7 +73,7 @@ class Start(yasmin.StateMachine):
         # 6. Navigate to table
         self.add_state(
             "GO_TO_TABLE",
-            GoToLocation(location_param="pick_and_place.table.observe_pose"),
+            ViaWaypoint(goal_param="pick_and_place.table.pose"),   # through the safe waypoint to the table (off: straight on); GO_TO_TABLE_FOR_PICK then drives to the table
             transitions={
                 "succeeded": "ASK_OPEN_CABINET",
                 "failed":    "ASK_OPEN_CABINET",

@@ -29,7 +29,8 @@ class InstructPlace(yasmin.State):
     def execute(self, blackboard) -> str:
         name            = blackboard["selected_object_name"]
         destination_str = blackboard["destination_str"] or "its place"
-        where = "on the shelf" if destination_str == "the cabinet" else f"in {destination_str}"
+        where = ("on the shelf" if destination_str == "the cabinet" else
+                 f"on {destination_str}" if destination_str == "the counter" else f"in {destination_str}")
 
         yasmin.YASMIN_LOG_INFO(f"Instructing place: {name} {where}")
         text = f"Please put the {name} {where}."

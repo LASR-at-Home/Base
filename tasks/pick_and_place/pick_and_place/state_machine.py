@@ -11,6 +11,7 @@ from lasr_skills import Say, GoToLocation
 from pick_and_place.states.place_object import PlaceObject, ShelfLocation
 from pick_and_place.states.announce_objects import AnnounceObjects
 from pick_and_place.states.wait_for_pickup import WaitForPickup
+from pick_and_place.states.via_waypoint import ViaWaypoint
 
 from pick_and_place.states import (
     Start,
@@ -187,7 +188,7 @@ class PickAndPlace(yasmin.StateMachine):
         # ── Safe waypoint first, clear of the table top ──────────────────────
         self.add_state(
             "VIA_WAYPOINT_OUT",
-            GoToLocation(location_param="pick_and_place.waypoint.pose"),
+            ViaWaypoint(goal_key="location"),   # through the waypoint to the destination
             transitions={"succeeded": "GO_TO_DESTINATION", "failed": "GO_TO_DESTINATION"},
         )
         self.add_state(
@@ -213,7 +214,7 @@ class PickAndPlace(yasmin.StateMachine):
         # ── Back through the safe waypoint, then the table ───────────────────
         self.add_state(
             "VIA_WAYPOINT_BACK",
-            GoToLocation(location_param="pick_and_place.waypoint.pose"),
+            ViaWaypoint(goal_param="pick_and_place.table.pose"),   # through the waypoint to the table
             transitions={"succeeded": "GO_TO_TABLE", "failed": "GO_TO_TABLE"},
         )
         self.add_state(

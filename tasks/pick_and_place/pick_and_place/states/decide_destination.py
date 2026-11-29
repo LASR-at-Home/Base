@@ -47,7 +47,7 @@ class DecideDestination(yasmin.State):
     DEST_STR = {
         "dishwasher": "the dishwasher",
         "trash_bin":  "the trash bin",
-        "cabinet":    "the cabinet",
+        "cabinet":    "the counter",   # kitchen test
     }
 
     def __init__(self):
@@ -71,6 +71,8 @@ class DecideDestination(yasmin.State):
         # ── Route ─────────────────────────────────────────────────────────────
         if category in DISHWASHER_CATEGORIES:
             destination = "dishwasher"
+        elif category == "trash":           # e.g. the paper cup
+            destination = "trash_bin"
         elif trash_category and category == trash_category.lower():
             destination = "trash_bin"
         else:
