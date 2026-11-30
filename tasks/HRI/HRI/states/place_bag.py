@@ -167,9 +167,9 @@ class PlacingMotion(StateMachine):
             LookToPoint(),
             transitions={
                 "succeeded": "PLACE_MOTION",
-                "aborted": "failed",
-                "canceled": "failed",
-                "timeout": "failed",
+                "aborted": "PLACE_MOTION",
+                "canceled": "PLACE_MOTION",
+                "timeout": "PLACE_MOTION",
             },
             remappings={"pointstamped": "drop_point"},
         )
@@ -298,9 +298,9 @@ class PlaceBag(StateMachine):
             LookToPoint(),
             transitions={
                 "succeeded": "ASK_TO_STEP_AWAY",
-                "aborted": "failed",
-                "canceled": "failed",
-                "timeout": "failed",
+                "aborted": "ASK_TO_STEP_AWAY",
+                "canceled": "ASK_TO_STEP_AWAY",
+                "timeout": "ASK_TO_STEP_AWAY",
             },
             remappings={"pointstamped": "drop_point"},
         )

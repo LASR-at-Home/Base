@@ -17,6 +17,7 @@ from lasr_skills import (
     FollowPerson,
     ReceiveObject,
     DetectDoorbell,
+    Wait
 )
 
 from HRI.states import *
@@ -62,10 +63,20 @@ class HRI(yasmin.StateMachine):
                 msg_type=Empty,
             ),
             transitions={
-                "succeeded": "START_TIMER",
+                "succeeded": "WAIT_FOR_HOST_TO_MOVE",
                 "failed": "WAIT_START",
                 "canceled": "failed",
             },
+        )
+
+        self.add_state(
+            'WAIT_FOR_HOST_TO_MOVE',
+            Wait(wait_time=5.0),
+            transitions={
+                'succeeded': 'START_TIMER',
+                'failed': 'START_TIMER'
+            }
+            
         )
 
         self.add_state(
@@ -105,7 +116,7 @@ class HRI(yasmin.StateMachine):
         self.add_state(
             "SAY_MISSED_DOORBELL",
             Say(
-                text="I missed the doorbell. Could someone please open the door for the guest."
+                text="I missed the doorbell."
             ),
             transitions={
                 "succeeded": "GO_TO_DOOR",
@@ -117,7 +128,7 @@ class HRI(yasmin.StateMachine):
         self.add_state(
             "ASK_OPEN_DOOR",
             Say(
-                text="I heard the doorbell. Could someone please open the door for the guest."
+                text="I heard the doorbell."
             ),
             transitions={
                 "succeeded": "GO_TO_DOOR",
@@ -236,21 +247,11 @@ class HRI(yasmin.StateMachine):
             "SAY_STOP",
             Say(),
             transitions={
-                "succeeded": "SAY_END",
-                "aborted": "failed",
-                "canceled": "failed",
-            },
-            remappings={"text": "time_text"},
-        )
-
-        self.add_state(
-            "SAY_END",
-            Say(text="End of h r i task."),
-            transitions={
                 "succeeded": "succeeded",
                 "aborted": "failed",
                 "canceled": "failed",
             },
+            remappings={"text": "time_text"},
         )
 
     def check(self, blackboard):
