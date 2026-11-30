@@ -56,6 +56,20 @@ def generate_launch_description():
         output="screen",
     )
 
+    open_vocab = Node(  # objects: find_object / count_objects / find_object_by_property
+        package="lasr_vision_open_vocabulary",
+        executable="open_vocabulary_node",
+        name="lasr_vision_open_vocabulary",
+        output="screen",
+        parameters=[
+            os.path.join(
+                get_package_share_directory("lasr_vision_open_vocabulary"),
+                "config",
+                "params.yaml",
+            )
+        ],
+    )
+
     load_motions = IncludeLaunchDescription(
         AnyLaunchDescriptionSource(
             os.path.join(
@@ -113,6 +127,7 @@ def generate_launch_description():
             yolo_service,
             gesture_service,  # find_person / count_people by gesture
             vlm,  # get_person_info / find_person by clothes
+            open_vocab,
         ]
     )
 

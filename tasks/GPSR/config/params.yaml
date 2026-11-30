@@ -12,6 +12,8 @@ gpsr:
     input_mode: "keyboard"        # "keyboard" or "microphone"
     skip_entrance: false           # Full task (sm): true = no door detection / entrance_point, start at the instruction point (lab)
     object_detection_confidence: 0.5  # YOLO confidence for find/count objects (lower to catch non-COCO objects)
+    object_detector: "open_vocab"     # objects: "open_vocab" (Grounding DINO, any object) or "yolo" (COCO only). Falls back to YOLO if open-vocab fails
+    open_vocab_vlm: true              # open_vocab: check each detection with the VLM (Ollama qwen2.5vl:3b)
     whisper:
       energy_threshold: 400   
       phrase_duration: 10.0

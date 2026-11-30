@@ -23,6 +23,7 @@ from lasr_skills import (
     FollowPerson,
     Wait,
     Detect3D,
+    DetectObjectsOpenVocab,
     LookToPoint,
     Say,
     PlayMotion,
@@ -72,6 +73,9 @@ class DispatchSkill(yasmin.State):
         # Detect3D subscribes to the cameras on construction and never unsubscribes,
         # so one instance per class filter is kept and reused (see _detect).
         self._detectors: dict[tuple, Detect3D] = {}
+        # Objects: "open_vocab" (Grounding DINO, finds non-COCO objects) or "yolo"
+        self._object_detector = str(self._param("object_detector", "open_vocab"))
+        self._open_vocab_vlm = bool(self._param("open_vocab_vlm", True))
 
         self.task_bb = None
 
@@ -580,6 +584,32 @@ class DispatchSkill(yasmin.State):
             return None
         return list(self.task_bb["detections_3d"].detected_objects)
 
+    def _detect_open_vocab(self, target: str = "") -> Optional[list]:
+        """Detect the objects.yaml objects `target` refers to (all objects if empty)
+        with DetectObjectsOpenVocab; detection names are objects.yaml names.
+
+        Each object is prompted with its `prompt` field (a visual description, e.g.
+        "green pringles crisps tube"), or its name. Returns None if detection failed.
+        """
+        names = self._target_objects(target) if target else list(self.objects)
+        if not names and target:
+            names = [target]  # not in objects.yaml: look for it by name
+        prompts = [self.objects.get(n, {}).get("prompt") or n for n in names]
+        try:
+            outcome = DetectObjectsOpenVocab(
+                prompts=prompts,
+                names=names,
+                vlm=self._open_vocab_vlm,
+                require_point=True,  # no depth = no point to filter / look at
+            )(self.task_bb)
+        except Exception as exc:
+            self.node.get_logger().error(f"DetectObjectsOpenVocab failed: {exc}")
+            return None
+        if outcome != "succeeded":
+            self.node.get_logger().error(f"DetectObjectsOpenVocab ended with '{outcome}'")
+            return None
+        return list(self.task_bb["detections_3d"].detected_objects)
+
     def _search_objects(
         self, target: str = "", first_match: bool = False, polygon=None
     ) -> Optional[list]:
@@ -597,7 +627,13 @@ class DispatchSkill(yasmin.State):
                 self.node.get_logger().warning(
                     f"Head motion '{motion}' failed, detecting from the current head pose"
                 )
-            detections = self._detect()
+            detections = None
+            if self._object_detector == "open_vocab":
+                detections = self._detect_open_vocab(target)
+                if detections is None:
+                    self.node.get_logger().warning("Open-vocab detection failed, using YOLO")
+            if detections is None:
+                detections = self._detect()
             if detections is None:
                 continue
             matches = self._in_polygon(

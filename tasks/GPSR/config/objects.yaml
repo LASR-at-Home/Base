@@ -205,6 +205,8 @@
 #   location:  default sub-location (must be a key in locations.yaml)
 #   size:      small / medium / large - proxy for heaviest / lightest
 #   aliases:   other spoken names for the object
+#   prompt:    open-vocab (Grounding DINO) description of what the camera sees -
+#              colour + brand + shape. Optional, defaults to the object name.
 #   detect_as: COCO classes yolo11n-seg reports this object as. Objects that are not a
 #              COCO class (cans, tubes, boxes) are only found through this list.
 #              Several objects may share a class, e.g. coke / pringles / paper_cup
@@ -214,6 +216,7 @@
 objects: # Lab Testing
   # --- snacks (study table in office) ---
   pringles:
+    prompt: green pringles crisps tube
     category: snack
     location: study table
     grabbable: true
@@ -223,6 +226,7 @@ objects: # Lab Testing
 
   # --- drinks (dining table in living room) ---
   coke:
+    prompt: red coca cola can
     category: drink
     location: dining table
     grabbable: true
@@ -230,6 +234,7 @@ objects: # Lab Testing
     aliases: [coca cola, cola, soda]
     detect_as: [cup, bottle]     # can - not a COCO class
   water_bottle:
+    prompt: clear plastic water bottle
     category: drink
     location: dining table
     grabbable: true
@@ -239,6 +244,7 @@ objects: # Lab Testing
 
   # --- food (tv stand in living room) ---
   cereal:
+    prompt: cereal box
     category: food
     location: tv stand
     grabbable: true
@@ -248,6 +254,7 @@ objects: # Lab Testing
 
   # --- dishes (computer desk in office) ---
   spoon:
+    prompt: silver tea spoon
     category: dish
     location: computer desk
     grabbable: true
@@ -255,6 +262,7 @@ objects: # Lab Testing
     aliases: [tablespoon, table spoon]
     detect_as: [spoon, knife]    # often seen as knife at low confidence
   paper_cup:
+    prompt: white paper cup
     category: dish
     location: computer desk
     grabbable: true

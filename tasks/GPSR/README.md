@@ -50,7 +50,9 @@ ollama create gemma3-4b-8k -f <path>/Base/tasks/GPSR/external/Modelfile   # plan
 | `simulation` | `false` | `false` = robot TTS, `true` = gtts on the PC speaker |
 | `input_mode` | `"keyboard"` | State machine only: `"keyboard"` or `"microphone"` (the service picks per call) |
 | `skip_entrance` | `true` | Full task only: `true` skips door detection and `entrance_point` and starts at the instruction point. **Set `false` in the arena.** |
-| `object_detection_confidence` | `0.5` | YOLO confidence for object skills. Lower it if objects are missed |
+| `object_detector` | `"open_vocab"` | Object skills: `"open_vocab"` (Grounding DINO, finds non-COCO objects, prompted with `prompt` from `objects.yaml`) or `"yolo"`. Falls back to YOLO if open-vocab fails |
+| `open_vocab_vlm` | `true` | Check each open-vocab detection with the VLM (Ollama `qwen2.5vl:3b`, `ollama pull qwen2.5vl:3b`) |
+| `object_detection_confidence` | `0.5` | YOLO confidence (people, and objects with `object_detector: "yolo"`). Lower it if objects are missed |
 | `instruction_point` / `entrance_point` | | Poses used by the full task. `entrance_point` still has arena values |
 | `use_cloud`, `llm_*`, `cloud_*` | | Local Ollama vs cloud LLM |
 
@@ -222,7 +224,7 @@ Implemented in [dispatch_skill.py](GPSR/states/dispatch_skill.py).
 
 ### Still to check
 
-- **Object detection:** `yolo11n-seg.pt` is a COCO model. Objects that are not COCO classes (cans, tubes, boxes) are only found through `detect_as` and often score below the 0.5 confidence. Several objects can share a class (coke / pringles / paper cup → `cup`).
+- **Object detection:** open-vocab is the default; tune each object's `prompt` in `objects.yaml` on the real objects (debug image: `/detect_objects_open_vocab/image`). With `object_detector: "yolo"`: `yolo11n-seg.pt` is a COCO model. Objects that are not COCO classes (cans, tubes, boxes) are only found through `detect_as` and often score below the 0.5 confidence. Several objects can share a class (coke / pringles / paper cup → `cup`).
 - `find_person` by gesture, name, clothes and fallback; `/gesture/detect` needs `lasr_vision_gesture` and the yolo pose model.
 - `get_person_info` and `count_people` by clothes: only `shirt_color` is matched; the crop assumes `rgb8`/`bgr8` images.
 - Object skills use the `look_centre` / `look_down_centre` head motions (needs `play_motion2`).
