@@ -73,7 +73,7 @@ class Start(yasmin.StateMachine):
         # 6. Navigate to table
         self.add_state(
             "GO_TO_TABLE",
-            ViaWaypoint(goal_param="pick_and_place.table.pose"),   # through the safe waypoint to the table (off: straight on); GO_TO_TABLE_FOR_PICK then drives to the table
+            ViaWaypoint(goal_param="pick_and_place.table.pose", at_start=True),   # through the safe waypoint to the table (off: straight on); GO_TO_TABLE_FOR_PICK then drives to the table
             transitions={
                 "succeeded": "ASK_OPEN_CABINET",
                 "failed":    "ASK_OPEN_CABINET",

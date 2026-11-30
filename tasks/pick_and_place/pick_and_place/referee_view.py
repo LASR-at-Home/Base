@@ -13,6 +13,8 @@ from sensor_msgs.msg import Image
 
 TOPIC = "/referee_view"
 PERIOD = 0.5   # s between republishes
+MIN_CONF = 0.55   # boxes below this confidence are never drawn; boxes whose map point is off the
+                  # table polygon neither. Same setting as the detector: pick_and_place.min_confidence
 
 GREEN = (0, 200, 0)      # BGR
 ORANGE = (0, 165, 255)
@@ -76,6 +78,11 @@ def _draw(selected=None, title=""):
     if title:
         _label(img, title, 5, 30, WHITE)
     _msg = _bridge.cv2_to_imgmsg(img, encoding="bgr8")
+    if _pub is not None:   # show it now, not at the next republish
+        try:
+            _pub.publish(_msg)
+        except Exception:
+            pass
 
 
 def start(node):
@@ -83,12 +90,38 @@ def start(node):
     _ensure_pub(node)
 
 
+def _min_conf(node):
+    for name in ("pick_and_place.min_confidence", "pick_and_place.referee_min_conf"):
+        try:
+            v = node.get_parameter(name).value
+            if v is not None:
+                return float(v)
+        except Exception:
+            pass
+    return MIN_CONF
+
+
+def _shown(node, d):
+    """Drawn only if confident enough and, when it has a map point, over the table polygon."""
+    if float(getattr(d, "confidence", 1.0)) < _min_conf(node):
+        return False
+    p = getattr(d, "point", None)
+    if p is None or (getattr(p, "x", 0.0) == 0.0 and getattr(p, "y", 0.0) == 0.0):
+        return True
+    try:
+        from pick_and_place import table_area
+        poly = table_area.table_polygon(node)
+    except Exception:
+        return True
+    return poly is None or table_area.inside(poly, p.x, p.y)
+
+
 def show(node, rgb_msg, detections):
-    """After detection: the frame with every detection boxed."""
+    """After detection: the frame with every detection at or above the minimum confidence boxed."""
     global _frame, _dets
     _ensure_pub(node)
     _frame = _bridge.imgmsg_to_cv2(rgb_msg, desired_encoding="bgr8")
-    _dets = list(detections)
+    _dets = [d for d in detections if _shown(node, d)]
     n = len(_dets)
     _draw(title=f"I can see {n} object{'s' if n != 1 else ''}" if n else "I can see no objects")
 
@@ -98,5 +131,8 @@ def select(node, detection):
     if _frame is None:
         return False
     _ensure_pub(node)
-    _draw(selected=_box(detection), title=f"Now: {detection.name}")
+    if _shown(node, detection):
+        _draw(selected=_box(detection), title=f"Now: {detection.name}")
+    else:
+        _draw(title=f"Now: {detection.name}")
     return True

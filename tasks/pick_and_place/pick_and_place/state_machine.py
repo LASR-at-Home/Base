@@ -81,8 +81,15 @@ class PickAndPlace(yasmin.StateMachine):
             "ADD_TABLE_COLLISION",
             AddTableCollision(head_tilt=-0.3),     # детект усього столу здалеку
             transitions={
-                "succeeded": "GO_TO_TABLE_FOR_PICK",   # було "DETECT_OBJECTS"
+                "succeeded": "VIA_TWIN_FOR_PICK",   # було "DETECT_OBJECTS"
             },
+        )
+
+        # ── Line up straight behind the table spot, then drive onto it facing the table ──
+        self.add_state(
+            "VIA_TWIN_FOR_PICK",
+            ViaWaypoint(goal_param="pick_and_place.table.pose", twin=True, at_start=True),
+            transitions={"succeeded": "GO_TO_TABLE_FOR_PICK", "failed": "GO_TO_TABLE_FOR_PICK"},
         )
 
         self.add_state(
@@ -215,6 +222,11 @@ class PickAndPlace(yasmin.StateMachine):
         self.add_state(
             "VIA_WAYPOINT_BACK",
             ViaWaypoint(goal_param="pick_and_place.table.pose"),   # through the waypoint to the table
+            transitions={"succeeded": "VIA_TWIN_BACK", "failed": "VIA_TWIN_BACK"},
+        )
+        self.add_state(
+            "VIA_TWIN_BACK",
+            ViaWaypoint(goal_param="pick_and_place.table.pose", twin=True),   # straight behind the table spot
             transitions={"succeeded": "GO_TO_TABLE", "failed": "GO_TO_TABLE"},
         )
         self.add_state(

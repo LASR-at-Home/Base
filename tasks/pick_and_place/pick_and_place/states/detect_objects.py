@@ -15,7 +15,7 @@ from tf2_geometry_msgs import do_transform_point
 from cv_bridge import CvBridge
 
 from sensor_msgs.msg import Image, CameraInfo
-from geometry_msgs.msg import PointStamped
+from geometry_msgs.msg import Point, PointStamped
 
 from lasr_vision_interfaces.srv import OpenVocabDetect
 from lasr_vision_interfaces.msg import Detection3D
@@ -26,6 +26,7 @@ from builtin_interfaces.msg import Duration as DurationMsg
 
 from pick_and_place.vlm_classifier import verify_crop, rename_crop, yes_no
 from pick_and_place import referee_view
+from pick_and_place import table_area
 
 
 class DetectObjects(yasmin.State):
@@ -225,7 +226,9 @@ class DetectObjects(yasmin.State):
                 kept.append(d)
         return kept
 
-    def _project_3d(self, cx, cy):
+    def _project_3d(self, cx, cy, box=None):
+        """Box centre -> map point. With box=(w, h) the depth is the median of the valid pixels in the
+        middle half of the box (one pixel can miss, e.g. on a clear bottle)."""
         if self._depth is None or self._info is None or self._rgb is None:
             return None
         try:
@@ -238,6 +241,11 @@ class DetectObjects(yasmin.State):
         px = int(np.clip(cx, 0, w - 1))
         py = int(np.clip(cy, 0, h - 1))
         d = float(depth_img[py, px])
+        if box is not None:
+            bw, bh = max(2, int(box[0] / 4)), max(2, int(box[1] / 4))
+            patch = depth_img[max(0, py - bh):min(h, py + bh + 1), max(0, px - bw):min(w, px + bw + 1)]
+            valid = patch[np.isfinite(patch) & (patch > 0.0)]
+            d = float(np.median(valid)) if valid.size else 0.0
         if d <= 0.0 or np.isnan(d):
             return None
         K = self._info.k
@@ -267,6 +275,42 @@ class DetectObjects(yasmin.State):
         except Exception:
             return None
 
+    def _on_table_top(self, u, v):
+        """No depth: where the camera ray through pixel (u, v) (the box's bottom middle) meets the
+        table top height, in the map frame. None if there is no camera info or transform."""
+        if self._info is None or self._rgb is None:
+            return None
+        K = self._info.k
+        fx, fy, cxp, cyp = K[0], K[4], K[2], K[5]
+        cam = self._rgb.header.frame_id
+        tr = None
+        for stamp in (self._rgb.header.stamp, ROS2Time(seconds=0)):
+            try:
+                tr = self._tf.lookup_transform("map", cam, stamp, timeout=ROS2Duration(seconds=0.5))
+                break
+            except Exception:
+                continue
+        if tr is None:
+            return None
+
+        def to_map(x, y, z):
+            ps = PointStamped()
+            ps.header.frame_id = cam
+            ps.point.x, ps.point.y, ps.point.z = float(x), float(y), float(z)
+            return do_transform_point(ps, tr).point
+
+        try:
+            p0, p1 = to_map(0.0, 0.0, 0.0), to_map((u - cxp) / fx, (v - cyp) / fy, 1.0)
+        except Exception:
+            return None
+        top = table_area.table_height(self.node)
+        if abs(p1.z - p0.z) < 1e-6:
+            return None
+        t = (top - p0.z) / (p1.z - p0.z)
+        if t <= 0.0:
+            return None
+        return Point(x=p0.x + t * (p1.x - p0.x), y=p0.y + t * (p1.y - p0.y), z=top)
+
     # ── one more look (WaitForPickup) ──
     def detect_once(self, timeout=30.0):
         """Detect on the newest frame: no head move, no VLM, no 3D. Returns (frame, [(name, conf,
@@ -285,7 +329,30 @@ class DetectObjects(yasmin.State):
         raw = [(d.name, float(d.confidence), (d.xywh[0], d.xywh[1], d.xywh[2], d.xywh[3]))
                for d in resp.detections if len(d.xywh) >= 4]
         cleaned = [(l, c, b) for l, c, b in ((self._clean_label(n), c, b) for n, c, b in raw) if l]
-        return frame, self._nms(cleaned)
+        return frame, [(n, c, b) for n, c, b, _ in self._keep(self._nms(cleaned), quiet=True)]
+
+    def _keep(self, dets, quiet=False):
+        """Only confident detections on the table (config: min_confidence, table.polygon).
+        dets: [(name, conf, (cx, cy, w, h))] -> the kept ones, each with its map point (or None):
+        [(name, conf, box, point)]."""
+        low = table_area.min_confidence(self.node)
+        poly = table_area.table_polygon(self.node)
+        kept = []
+        for name, conf, (cx, cy, w, h) in dets:
+            if conf < low:
+                if not quiet:
+                    yasmin.YASMIN_LOG_INFO(f"   ignored {name} {conf:.2f}: below {low:.2f}")
+                continue
+            pt = self._project_3d(cx, cy, box=(w, h))
+            if pt is None and poly is not None:   # clear/shiny things often have no depth reading
+                pt = self._on_table_top(cx, cy + h / 2.0)
+            if poly is not None and (pt is None or not table_area.inside(poly, pt.x, pt.y)):
+                if not quiet:
+                    where = "no depth" if pt is None else f"at ({pt.x:.2f}, {pt.y:.2f}), off the table"
+                    yasmin.YASMIN_LOG_INFO(f"   ignored {name} {conf:.2f}: {where}")
+                continue
+            kept.append((name, conf, (cx, cy, w, h), pt))
+        return kept
 
     # ── main ──
     def execute(self, blackboard):
@@ -325,7 +392,7 @@ class DetectObjects(yasmin.State):
 
         # boxes whose name matches no query ("", "##ng") are dropped
         cleaned = [(l, c, b) for l, c, b in ((self._clean_label(n), c, b) for n, c, b in raw) if l]
-        kept = self._nms(cleaned)
+        kept = self._keep(self._nms(cleaned))   # confident + on the table, with map points
         try:   # already handled this run (taken away, or never picked up): not offered again
             done = set(blackboard["handled_names"] or [])
         except Exception:
@@ -345,7 +412,7 @@ class DetectObjects(yasmin.State):
 
         detected, doubted = [], []
         boxes = {}
-        for name, conf, (cx, cy, w, h) in kept:
+        for name, conf, (cx, cy, w, h), pt in kept:
             ok = None
             if rgb_cv is not None:
                 ok = verify_crop(
@@ -358,7 +425,6 @@ class DetectObjects(yasmin.State):
             d3.name = name
             d3.confidence = float(conf)
             d3.xywh = [int(cx - w / 2), int(cy - h / 2), int(w), int(h)]
-            pt = self._project_3d(cx, cy)
             if pt is not None:
                 d3.point = pt
             (doubted if ok is False else detected).append(d3)

@@ -25,8 +25,8 @@ class WaitForPickup(yasmin.State):
         selected_object : Detection3D
     """
 
-    CHECK_PERIOD = 1.0
-    GONE_CHECKS = 2
+    CHECK_PERIOD = 0.2    # s between looks (was 1.0). Config/live: pick_and_place.pickup_check_period
+    GONE_CHECKS = 3       # missed looks in a row = taken (3 quick ones ~ as long as the old 2 slow ones)
     FIRST_REMIND = 5.0    # s into the wait (InstructPick already waited 3 s after speaking)
     REMIND_EVERY = 15.0
     TIMEOUT = 60.0
@@ -43,6 +43,13 @@ class WaitForPickup(yasmin.State):
             return True if v is None else bool(v)   # GraspObject's default is on
         except Exception:
             return True
+
+    def _period(self):
+        try:
+            v = self.node.get_parameter("pick_and_place.pickup_check_period").value
+            return self.CHECK_PERIOD if v is None else float(v)
+        except Exception:
+            return self.CHECK_PERIOD
 
     def _same_place(self, old, box):   # both (cx, cy, w, h)
         if self._det._iou(old, box) > 0.2:
@@ -72,7 +79,7 @@ class WaitForPickup(yasmin.State):
         next_remind = t0 + self.FIRST_REMIND
         gone = 0
         while time.time() - t0 < self.TIMEOUT:
-            time.sleep(self.CHECK_PERIOD)
+            time.sleep(self._period())
             frame, dets = self._det.detect_once()
             if frame is None:
                 continue
