@@ -1,0 +1,176 @@
+[INFO] [ros2-2]: process has finished cleanly [pid 51170]
+[INFO] [ros2-7]: process started with pid [51361]
+[transcribe_microphone_server-1] [INFO] [1796046570.226375051] [whisper_mic_server]: Saving audio to /tmp/whisper_recordings
+[transcribe_microphone_server-1] [INFO] [1796046570.230996280] [whisper_mic_server]: Loading Whisper model 'small.en' on cuda...
+[ros2-7] Transitioning successful
+[INFO] [ros2-7]: process has finished cleanly [pid 51361]
+[INFO] [ros2-8]: process started with pid [51386]
+[yolo_service_node-3] [INFO] [1796046571.806367199] [yolo_service]: REAL USE - Depth Scaling Applied
+[open_vocabulary_node-6] Traceback (most recent call last):
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/share/lasr_vision_open_vocabulary/venv/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 2600, in __getattr__
+[open_vocabulary_node-6]     module = self._get_module(self._class_to_module[name])
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/share/lasr_vision_open_vocabulary/venv/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 2831, in _get_module
+[open_vocabulary_node-6]     raise e
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/share/lasr_vision_open_vocabulary/venv/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 2829, in _get_module
+[open_vocabulary_node-6]     return importlib.import_module("." + module_name, self.__name__)
+[open_vocabulary_node-6]   File "/usr/lib/python3.10/importlib/__init__.py", line 126, in import_module
+[open_vocabulary_node-6]     return _bootstrap._gcd_import(name[level:], package, level)
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap>", line 1050, in _gcd_import
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/share/lasr_vision_open_vocabulary/venv/lib/python3.10/site-packages/transformers/models/auto/processing_auto.py", line 25, in <module>
+[open_vocabulary_node-6]     from ...image_processing_utils import ImageProcessingMixin
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/share/lasr_vision_open_vocabulary/venv/lib/python3.10/site-packages/transformers/image_processing_utils.py", line 24, in <module>
+[open_vocabulary_node-6]     from .image_processing_base import BatchFeature, ImageProcessingMixin
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/share/lasr_vision_open_vocabulary/venv/lib/python3.10/site-packages/transformers/image_processing_base.py", line 25, in <module>
+[open_vocabulary_node-6]     from .image_utils import is_valid_image, load_image
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/share/lasr_vision_open_vocabulary/venv/lib/python3.10/site-packages/transformers/image_utils.py", line 53, in <module>
+[open_vocabulary_node-6]     PILImageResampling = PIL.Image.Resampling
+[open_vocabulary_node-6]   File "/usr/lib/python3/dist-packages/PIL/Image.py", line 65, in __getattr__
+[open_vocabulary_node-6]     raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
+[open_vocabulary_node-6] AttributeError: module 'PIL.Image' has no attribute 'Resampling'
+[open_vocabulary_node-6] 
+[open_vocabulary_node-6] The above exception was the direct cause of the following exception:
+[open_vocabulary_node-6] 
+[open_vocabulary_node-6] Traceback (most recent call last):
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/lib/lasr_vision_open_vocabulary/open_vocabulary_node-venv", line 33, in <module>
+[open_vocabulary_node-6]     sys.exit(load_entry_point('lasr-vision-open-vocabulary==0.0.0', 'console_scripts', 'open_vocabulary_node')())
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/lib/lasr_vision_open_vocabulary/open_vocabulary_node-venv", line 25, in importlib_load_entry_point
+[open_vocabulary_node-6]     return next(matches).load()
+[open_vocabulary_node-6]   File "/usr/lib/python3.10/importlib/metadata/__init__.py", line 171, in load
+[open_vocabulary_node-6]     module = import_module(match.group('module'))
+[open_vocabulary_node-6]   File "/usr/lib/python3.10/importlib/__init__.py", line 126, in import_module
+[open_vocabulary_node-6]     return _bootstrap._gcd_import(name[level:], package, level)
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap>", line 1050, in _gcd_import
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap>", line 1027, in _find_and_load
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap>", line 1006, in _find_and_load_unlocked
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap>", line 688, in _load_unlocked
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap_external>", line 883, in exec_module
+[open_vocabulary_node-6]   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/lib/python3.10/site-packages/lasr_vision_open_vocabulary/node.py", line 11, in <module>
+[open_vocabulary_node-6]     from lasr_vision_open_vocabulary.models import (
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/lib/python3.10/site-packages/lasr_vision_open_vocabulary/models/__init__.py", line 1, in <module>
+[open_vocabulary_node-6]     from .grounding_dino import GroundingDinoDetector
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/lib/python3.10/site-packages/lasr_vision_open_vocabulary/models/grounding_dino.py", line 8, in <module>
+[open_vocabulary_node-6]     from transformers import AutoProcessor, AutoModelForZeroShotObjectDetection
+[open_vocabulary_node-6]   File "/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/share/lasr_vision_open_vocabulary/venv/lib/python3.10/site-packages/transformers/utils/import_utils.py", line 2688, in __getattr__
+[open_vocabulary_node-6]     raise ModuleNotFoundError(import_error_message) from e
+[open_vocabulary_node-6] ModuleNotFoundError: Could not import module 'AutoProcessor'. Are this object's requirements defined correctly? Set the logging verbosity to DEBUG for the original import error.
+[yolo_service_node-3] [INFO] [1796046572.198587745] [yolo_service]: Loaded yolo11n-seg.pt model on cuda:0
+[yolo_service_node-3] [INFO] [1796046572.303080983] [yolo_service]: Loaded yolo11n.pt model on cuda:0
+[yolo_service_node-3] [INFO] [1796046572.646430800] [yolo_service]: Loaded yolo11n-pose.pt model on cuda:0
+[yolo_service_node-3] [INFO] [1796046572.691925036] [yolo_service]: YOLO service started
+[ros2-8] Transitioning successful
+[ERROR] [open_vocabulary_node-6]: process has died [pid 51178, exit code 1, cmd '/home/rexy/ros_ws/install/lasr_vision_open_vocabulary/lib/lasr_vision_open_vocabulary/open_vocabulary_node --ros-args -r __node:=lasr_vision_open_vocabulary --params-file /home/rexy/ros_ws/install/lasr_vision_open_vocabulary/share/lasr_vision_open_vocabulary/config/params.yaml'].
+[INFO] [ros2-8]: process has finished cleanly [pid 51386]
+[INFO] [ros2-9]: process started with pid [51430]
+[ros2-9] Transitioning successful
+[INFO] [ros2-9]: process has finished cleanly [pid 51430]
+[INFO] [ros2-10]: process started with pid [51443]
+[transcribe_microphone_server-1] [INFO] [1796046577.015456700] [whisper_mic_server]: Warming up Whisper...
+[ros2-10] Transitioning successful
+[transcribe_microphone_server-1] [INFO] [1796046578.513104460] [whisper_mic_server]: Waiting for /microphone/record service...
+[INFO] [ros2-10]: process has finished cleanly [pid 51443]
+^C[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[transcribe_microphone_server-1] Traceback (most recent call last):
+[transcribe_microphone_server-1]   File "/home/rexy/ros_ws/install/lasr_speech_recognition_whisper/lib/lasr_speech_recognition_whisper/transcribe_microphone_server-venv", line 33, in <module>
+[transcribe_microphone_server-1]     sys.exit(load_entry_point('lasr-speech-recognition-whisper==0.0.0', 'console_scripts', 'transcribe_microphone_server')())
+[transcribe_microphone_server-1]   File "/home/rexy/ros_ws/install/lasr_speech_recognition_whisper/lib/python3.10/site-packages/lasr_speech_recognition_whisper/transcribe_microphone_server.py", line 204, in main
+[transcribe_microphone_server-1]     server = TranscribeSpeechAction()
+[transcribe_microphone_server-1]   File "/home/rexy/ros_ws/install/lasr_speech_recognition_whisper/lib/python3.10/site-packages/lasr_speech_recognition_whisper/transcribe_microphone_server.py", line 93, in __init__
+[transcribe_microphone_server-1]     self._record_client.wait_for_service()
+[transcribe_microphone_server-1]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/client.py", line 177, in wait_for_service
+[transcribe_microphone_server-1]     time.sleep(sleep_time)
+[transcribe_microphone_server-1] KeyboardInterrupt
+[gesture_service_node-4] Traceback (most recent call last):
+[gesture_service_node-4]   File "/home/rexy/ros_ws/install/lasr_vision_gesture/lib/lasr_vision_gesture/gesture_service_node-venv", line 33, in <module>
+[gesture_service_node-4]     sys.exit(load_entry_point('lasr-vision-gesture==0.0.0', 'console_scripts', 'gesture_service_node')())
+[gesture_service_node-4]   File "/home/rexy/ros_ws/install/lasr_vision_gesture/lib/python3.10/site-packages/lasr_vision_gesture/service.py", line 273, in main
+[gesture_service_node-4] Traceback (most recent call last):
+[gesture_service_node-4]   File "/home/rexy/ros_ws/install/lasr_vision_gesture/lib/lasr_vision_gesture/gesture_service_node", line 13, in <module>
+[gesture_service_node-4]     rclpy.shutdown()
+[gesture_service_node-4]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 130, in shutdown
+[gesture_service_node-4]     sys.exit(subprocess.call(cmd, shell=True))
+[gesture_service_node-4]   File "/usr/lib/python3.10/subprocess.py", line 347, in call
+[gesture_service_node-4]     _shutdown(context=context)
+[gesture_service_node-4]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/utilities.py", line 58, in shutdown
+[gesture_service_node-4]     return p.wait(timeout=timeout)
+[gesture_service_node-4]   File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+[gesture_service_node-4]     return context.shutdown()
+[gesture_service_node-4]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/context.py", line 102, in shutdown
+[gesture_service_node-4]     self.__context.shutdown()
+[gesture_service_node-4] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+[gesture_service_node-4]     return self._wait(timeout=timeout)
+[gesture_service_node-4]   File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+[yolo_service_node-3] Traceback (most recent call last):
+[yolo_service_node-3]   File "/home/rexy/ros_ws/install/lasr_vision_yolo/lib/lasr_vision_yolo/yolo_service_node", line 13, in <module>
+[yolo_service_node-3]     sys.exit(subprocess.call(cmd, shell=True))
+[yolo_service_node-3]   File "/usr/lib/python3.10/subprocess.py", line 347, in call
+[yolo_service_node-3]     return p.wait(timeout=timeout)
+[yolo_service_node-3]   File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+[yolo_service_node-3]     return self._wait(timeout=timeout)
+[yolo_service_node-3]   File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+[vlm_service-5] Traceback (most recent call last):
+[vlm_service-5]   File "/home/rexy/ros_ws/install/lasr_vlm/lib/lasr_vlm/vlm_service", line 13, in <module>
+[vlm_service-5]     sys.exit(subprocess.call(cmd, shell=True))
+[vlm_service-5]   File "/usr/lib/python3.10/subprocess.py", line 347, in call
+[vlm_service-5]     return p.wait(timeout=timeout)
+[vlm_service-5]   File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+[transcribe_microphone_server-1] Traceback (most recent call last):
+[transcribe_microphone_server-1]   File "/home/rexy/ros_ws/install/lasr_speech_recognition_whisper/lib/lasr_speech_recognition_whisper/transcribe_microphone_server", line 13, in <module>
+[transcribe_microphone_server-1]     sys.exit(subprocess.call(cmd, shell=True))
+[transcribe_microphone_server-1]   File "/usr/lib/python3.10/subprocess.py", line 347, in call
+[transcribe_microphone_server-1]     return p.wait(timeout=timeout)
+[transcribe_microphone_server-1]   File "/usr/lib/python3.10/subprocess.py", line 1209, in wait
+[transcribe_microphone_server-1]     return self._wait(timeout=timeout)
+[transcribe_microphone_server-1]   File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+[gesture_service_node-4]     (pid, sts) = self._try_wait(0)
+[gesture_service_node-4]   File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+[gesture_service_node-4]     (pid, sts) = os.waitpid(self.pid, wait_flags)
+[gesture_service_node-4] KeyboardInterrupt
+[yolo_service_node-3]     (pid, sts) = self._try_wait(0)
+[yolo_service_node-3]   File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+[yolo_service_node-3]     (pid, sts) = os.waitpid(self.pid, wait_flags)
+[yolo_service_node-3] KeyboardInterrupt
+[vlm_service-5]     return self._wait(timeout=timeout)
+[vlm_service-5]   File "/usr/lib/python3.10/subprocess.py", line 1959, in _wait
+[vlm_service-5] Traceback (most recent call last):
+[vlm_service-5]   File "/home/rexy/ros_ws/install/lasr_vlm/lib/lasr_vlm/vlm_service-venv", line 33, in <module>
+[vlm_service-5]     sys.exit(load_entry_point('lasr-vlm==0.0.0', 'console_scripts', 'vlm_service')())
+[vlm_service-5]   File "/home/rexy/ros_ws/install/lasr_vlm/lib/python3.10/site-packages/lasr_vlm/nodes/vlm_service.py", line 108, in main
+[vlm_service-5]     rclpy.shutdown()
+[vlm_service-5]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 130, in shutdown
+[vlm_service-5]     _shutdown(context=context)
+[vlm_service-5]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/utilities.py", line 58, in shutdown
+[vlm_service-5]     return context.shutdown()
+[vlm_service-5]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/context.py", line 102, in shutdown
+[vlm_service-5]     self.__context.shutdown()
+[vlm_service-5] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+[vlm_service-5]     (pid, sts) = self._try_wait(0)
+[vlm_service-5]   File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+[transcribe_microphone_server-1]     (pid, sts) = self._try_wait(0)
+[transcribe_microphone_server-1]   File "/usr/lib/python3.10/subprocess.py", line 1917, in _try_wait
+[transcribe_microphone_server-1]     (pid, sts) = os.waitpid(self.pid, wait_flags)
+[transcribe_microphone_server-1] KeyboardInterrupt
+[vlm_service-5]     (pid, sts) = os.waitpid(self.pid, wait_flags)
+[vlm_service-5] KeyboardInterrupt
+[yolo_service_node-3] Traceback (most recent call last):
+[yolo_service_node-3]   File "/home/rexy/ros_ws/install/lasr_vision_yolo/lib/lasr_vision_yolo/yolo_service_node-venv", line 33, in <module>
+[yolo_service_node-3]     sys.exit(load_entry_point('lasr-vision-yolo==0.0.0', 'console_scripts', 'yolo_service_node')())
+[yolo_service_node-3]   File "/home/rexy/ros_ws/install/lasr_vision_yolo/lib/python3.10/site-packages/lasr_vision_yolo/service.py", line 557, in main
+[yolo_service_node-3]     rclpy.shutdown()
+[yolo_service_node-3]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 130, in shutdown
+[yolo_service_node-3]     _shutdown(context=context)
+[yolo_service_node-3]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/utilities.py", line 58, in shutdown
+[yolo_service_node-3]     return context.shutdown()
+[yolo_service_node-3]   File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/context.py", line 102, in shutdown
+[ERROR] [yolo_service_node-3]: process has died [pid 51172, exit code -2, cmd '/home/rexy/ros_ws/install/lasr_vision_yolo/lib/lasr_vision_yolo/yolo_service_node --ros-args -r __node:=yolo_service --params-file /tmp/launch_params_se7gi61n --params-file /tmp/launch_params_082biuqf'].
+[ERROR] [transcribe_microphone_server-1]: process has died [pid 51168, exit code -2, cmd '/home/rexy/ros_ws/install/lasr_speech_recognition_whisper/lib/lasr_speech_recognition_whisper/transcribe_microphone_server --ros-args -r __node:=whisper_mic_server --params-file /tmp/launch_params_72pd7s2t'].
+[ERROR] [gesture_service_node-4]: process has died [pid 51174, exit code -2, cmd '/home/rexy/ros_ws/install/lasr_vision_gesture/lib/lasr_vision_gesture/gesture_service_node --ros-args -r __node:=gesture_service --params-file /tmp/launch_params_lpa9pem1 --params-file /tmp/launch_params_ijlw_z7r --params-file /tmp/launch_params_mqp0y3r5'].
+[yolo_service_node-3]     self.__context.shutdown()
+[yolo_service_node-3] rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+[ERROR] [vlm_service-5]: process has died [pid 51176, exit code -2, cmd '/home/rexy/ros_ws/install/lasr_vlm/lib/lasr_vlm/vlm_service --ros-args -r __node:=lasr_vlm_service'].
+(tiago-157c) Apptainer:~/ros_ws> rm -r install/lasr_
