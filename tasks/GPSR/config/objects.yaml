@@ -234,7 +234,7 @@ objects: # Lab Testing
     aliases: [coca cola, cola, soda]
     detect_as: [cup, bottle]     # can - not a COCO class
   water_bottle:
-    prompt: clear plastic water bottle
+    prompt: water bottle
     category: drink
     location: dining table
     grabbable: true

@@ -633,7 +633,7 @@ class DispatchSkill(yasmin.State):
         return list(self.task_bb["detections_3d"].detected_objects)
 
     def _search_objects(
-        self, target: str = "", first_match: bool = False, polygon=None
+        self, target: str = "", first_match: bool = False, polygon=None, yolo: bool = False
     ) -> Optional[list]:
         """Look centre, then down, detecting objects at each head pose.
 
@@ -650,7 +650,7 @@ class DispatchSkill(yasmin.State):
                     f"Head motion '{motion}' failed, detecting from the current head pose"
                 )
             detections = None
-            if self._object_detector == "open_vocab":
+            if self._object_detector == "open_vocab" and not yolo:
                 detections = self._detect_open_vocab(target)
                 if detections is None:
                     self.node.get_logger().warning("Open-vocab detection failed, using YOLO")
@@ -713,7 +713,8 @@ class DispatchSkill(yasmin.State):
             if self._go_to_location(location) != "succeeded":
                 return "failed"
 
-        matches = self._search_objects(target, polygon=self._location_polygon(location))
+        # Counting uses YOLO (Detect3D): it finds every instance, DINO often only one
+        matches = self._search_objects(target, polygon=self._location_polygon(location), yolo=True)
         self._play_motion("look_centre")
         if matches is None:
             self._say("I could not count the objects.")
