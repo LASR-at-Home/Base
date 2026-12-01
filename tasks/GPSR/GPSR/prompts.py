@@ -73,8 +73,9 @@ RULES:
   - find_person: "meet", "locate" (a person), "look for" (a person), "contact", "get to know", "get acquainted with"
   - find_object: "locate" (an object), "look for" (an object), "fetch", "grasp"
   - pick_up: "take", "get", "grasp", "fetch", "pick up"
-  - guide_person: "escort", "lead", "accompany", "take" (a person somewhere)
-  - follow_person: "follow", "accompany" (behind someone)
+  - guide_person: "guide", "escort", "lead", "take" (a person somewhere) — the ROBOT goes first and the person walks behind it
+  - follow_person: ONLY when the command literally says "follow" — the person goes first and the robot walks behind
+  - "guide", "escort" and "lead" ALWAYS mean guide_person, NEVER follow_person.
   - say: "tell", "talk", "greet", "salute", "say hello to", "introduce yourself to", "answer", "describe"
 
 EXAMPLES:
@@ -482,6 +483,7 @@ OUTPUT SCHEMA (cannot do):
 RULES:
 - can_do=false ONLY when no skill matches the action type (e.g. cooking, flying, answering a door). Missing locations/objects/people are NOT a reason.
 - pick_up and place_object are for inanimate objects only. If the command asks to physically pick up a PERSON as an object, set can_do=false. Moving/escorting/transporting a person uses guide_person.
+- "guide", "escort" and "lead" a person ALWAYS use guide_person (the robot leads) — NEVER follow_person. follow_person is only for commands that say "follow".
 - NEVER output a refusal as steps. If you cannot satisfy the command for any reason, always set can_do=false — never generate say steps that explain why you cannot do something.
 - Known locations are ONLY: {locations}. If ANY location in the command is NOT in this list, output a single say step refusing (unknown location).
 - place_object MUST only target a placeable location ({placement_locations}). If the target is not placeable, output a single say step refusing.
