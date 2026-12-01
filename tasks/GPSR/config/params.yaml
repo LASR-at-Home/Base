@@ -11,7 +11,7 @@ gpsr:
     simulation: false              # true = use gtts on PC, false = use robot TTS
     input_mode: "microphone"        # "keyboard" or "microphone"
     skip_entrance: true           # Full task (sm): true = no door detection / entrance_point, start at the instruction point (lab)
-    object_detection_confidence: 0.5  # YOLO confidence for find/count objects (lower to catch non-COCO objects)
+    object_detection_confidence: 0.7  # YOLO confidence for find/count objects
     object_detector: "open_vocab"     # objects: "open_vocab" (Grounding DINO, any object) or "yolo" (COCO only). Falls back to YOLO if open-vocab fails
     open_vocab_vlm: false             # open_vocab: also check each detection with the VLM (Ollama qwen2.5vl:3b). Off as in pick_and_place: DINO only
     open_vocab_box_threshold: 0.3    # open_vocab: Grounding DINO box confidence. Lower = more instances of the same object (counting), more false positives

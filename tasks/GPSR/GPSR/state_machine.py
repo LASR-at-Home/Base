@@ -70,9 +70,20 @@ class GPSR(yasmin.StateMachine):
                 msg_type=Empty,
             ),
             transitions={
-                "succeeded": "GO_TO_INSTRUCT_POINT" if skip_entrance else "START_CON",
+                "succeeded": "SAY_START",
                 "failed": "WAIT_START",
                 "canceled": "failed",
+            },
+        )
+
+        after_start = "GO_TO_INSTRUCT_POINT" if skip_entrance else "WAIT_FOR_DOOR"
+        self.add_state(
+            "SAY_START",
+            Say(text="Start of G P S R task."),
+            transitions={
+                "succeeded": after_start,
+                "aborted": after_start,
+                "canceled": after_start,
             },
         )
 
@@ -80,9 +91,9 @@ class GPSR(yasmin.StateMachine):
         # unreachable states
         if not skip_entrance:
             self.add_state(
-                "START_CON",
-                self.setup(),
-                transitions={"succeeded": "WAIT_3", "failed": "START_CON"},
+                "WAIT_FOR_DOOR",
+                DetectDoorOpening(),
+                transitions={"door_opened": "WAIT_3", "failed": "WAIT_FOR_DOOR"},
             )
             self.add_state(
                 "WAIT_3",
@@ -193,8 +204,11 @@ class GPSR(yasmin.StateMachine):
         plan_con = yasmin.Concurrence(
             states={
                 "QUERY_LLM": QueryLLM(node),
-                "SAY_PLANNING": Say(
-                    format_str="Command heard: {}. Give me a moment, I am planning."
+                # Mic mode: the command was already read back and confirmed
+                "SAY_PLANNING": (
+                    Say(text="Okay. Give me a moment, I am planning.")
+                    if self.use_mic
+                    else Say(format_str="Command heard: {}. Give me a moment, I am planning.")
                 ),
             },
             default_outcome="failed",
@@ -210,16 +224,6 @@ class GPSR(yasmin.StateMachine):
             transitions={
                 "succeeded": "CHECK_OUTCOME",
                 "failed": "COUNT_SPEECH_FAILURE",
-            },
-        )
-
-        self.add_state(
-            "PRE_NAV",
-            PlayMotion("pre_navigation"),
-            transitions={
-                "succeeded": "DISPATCH_SKILL",
-                "aborted": "failed",
-                "canceled": "failed",
             },
         )
 
@@ -292,7 +296,7 @@ class GPSR(yasmin.StateMachine):
         # )
 
         # Execution phase: load one stored plan at a time into the blackboard
-        # and run it via PRE_NAV -> DISPATCH_SKILL.
+        # and run it via DISPATCH_SKILL (which does pre/post nav around each move).
         self.add_state(
             "NEXT_PLAN",
             yasmin.CbState(
@@ -300,18 +304,16 @@ class GPSR(yasmin.StateMachine):
                 callback=self.nextPlan,
             ),
             transitions={
-                "execute": "PRE_NAV",
+                "execute": "DISPATCH_SKILL",
                 "finish": "SAY_TASK_OVER",
             },
         )
 
         self.add_state(
             "SAY_COMPLETE",
-            Say(
-                text="I have finished doing the task. I will go back to the instruction point."
-            ),
+            Say(text="Task done. Going back to the instruction point."),
             transitions={
-                "succeeded": "RETURN_TO_INSTRUCT_POINT",
+                "succeeded": "PRE_NAV_RETURN",
                 "aborted": "failed",
                 "canceled": "failed",
             },
@@ -320,9 +322,27 @@ class GPSR(yasmin.StateMachine):
         # Return to the instruction point between executed plans, then load
         # the next stored plan.
         self.add_state(
+            "PRE_NAV_RETURN",
+            PlayMotion("pre_navigation"),
+            transitions={
+                "succeeded": "RETURN_TO_INSTRUCT_POINT",
+                "aborted": "RETURN_TO_INSTRUCT_POINT",
+                "canceled": "RETURN_TO_INSTRUCT_POINT",
+            },
+        )
+        self.add_state(
             "RETURN_TO_INSTRUCT_POINT",
             GoToLocation(location_param="instruction_point"),
-            transitions={"succeeded": "NEXT_PLAN", "failed": "NEXT_PLAN"},
+            transitions={"succeeded": "POST_NAV_RETURN", "failed": "POST_NAV_RETURN"},
+        )
+        self.add_state(
+            "POST_NAV_RETURN",
+            PlayMotion("post_navigation"),
+            transitions={
+                "succeeded": "NEXT_PLAN",
+                "aborted": "NEXT_PLAN",
+                "canceled": "NEXT_PLAN",
+            },
         )
         self.add_state(
             "REQUEST_REPHRASE",
@@ -371,27 +391,6 @@ class GPSR(yasmin.StateMachine):
     def start_cb(self, blackboard, msg):
         yasmin.YASMIN_LOG_INFO("RECEIVED START SIGNAL")
         return "succeeded"
-
-    def setup(self):
-        start_con_sm = yasmin.Concurrence(
-            states={
-                "SAY_START": Say(text="Start of G P S R task."),
-                "DOOR_START": DetectDoorOpening(),
-            },
-            default_outcome="failed",
-            outcome_map={
-                "succeeded": {
-                    "SAY_START": "succeeded",
-                    "DOOR_START": "door_opened",
-                },
-                "failed": {
-                    "SAY_START": "aborted",
-                    "DOOR_START": "failed",
-                },
-            },
-        )
-
-        return start_con_sm
 
     def _param(self, name, default):
         if self.node.has_parameter(name):

@@ -13,6 +13,7 @@ from visualization_msgs.msg import Marker, MarkerArray
 
 from GPSR.world import load_locations, load_objects, normalise_name
 from GPSR.tts import say
+from GPSR.planner import gesture_from_text
 from lasr_skills import (
     AskAndListen,
     DescribePeople,
@@ -69,7 +70,7 @@ class DispatchSkill(yasmin.State):
         }
         self._yolo_model = "yolo11n-seg.pt"
         self._detection_confidence = float(
-            self._param("object_detection_confidence", 0.5)
+            self._param("object_detection_confidence", 0.8)
         )
         # Detect3D subscribes to the cameras on construction and never unsubscribes,
         # so one instance per class filter is kept and reused (see _detect).
@@ -81,6 +82,7 @@ class DispatchSkill(yasmin.State):
         self._target_pub = None  # /gpsr/target markers, created on first use
 
         self.task_bb = None
+        self._current_location = None  # where the robot last navigated to
 
     # --- Support Methods
     def _param(self, name: str, default):
@@ -239,7 +241,9 @@ class DispatchSkill(yasmin.State):
         if attributes is None:
             self._say("I could not inspect the person right now.")
             return "failed"
-        self._say(self._format_person_description(attributes))
+        description = self._format_person_description(attributes)
+        self.task_bb["result"] = description.removeprefix("I see ").rstrip(".")
+        self._say(description)
         return "succeeded"
 
     # --- LASR SKILLS
@@ -303,8 +307,16 @@ class DispatchSkill(yasmin.State):
                 w=float(loc["orientation"]["w"]),
             ),
         )
-        self.node.get_logger().info(f"Navigating to '{location_name}'")
-        return GoToLocation(location=pose)(self.task_bb)
+        if key == self._current_location:
+            self.node.get_logger().info(f"Already at '{key}'")
+            return "succeeded"
+        self.node.get_logger().info(f"Navigating to '{key}'")
+        self._say(f"Going to the {key}.")
+        self._play_motion("pre_navigation")
+        outcome = GoToLocation(location=pose)(self.task_bb)
+        self._play_motion("post_navigation")
+        self._current_location = key if outcome == "succeeded" else None
+        return outcome
 
     def _ask_and_listen(self, prompt: str) -> str:
         self.node.get_logger().info(f"Asking: {prompt}")
@@ -403,7 +415,7 @@ class DispatchSkill(yasmin.State):
         # TODO:  Update with a 'search in area' which scans and rotates to find an object/person in the room - creatrea a new service/skill for this
         location = self._first_arg(args, "location")
         name = self._first_arg(args, "name")
-        gesture = self._first_arg(args, "gesture")
+        gesture = self._first_arg(args, "gesture", "pose")
         clothes = self._first_arg(args, "clothes")
 
         if location:
@@ -411,7 +423,10 @@ class DispatchSkill(yasmin.State):
                 return "failed"
 
         if gesture:
+            if gesture not in VALID_GESTURES:
+                gesture = gesture_from_text(gesture) or gesture
             gesture_clean = gesture.replace("_", " ")
+            self._say(f"I am looking for the {gesture_clean} person.")
 
             # If gesture is not handled default to waving
             if gesture not in VALID_GESTURES:
@@ -537,6 +552,7 @@ class DispatchSkill(yasmin.State):
         return outcome
 
     def _follow_person(self):
+        self._current_location = None  # the robot ends up wherever the person goes
         try:
             outcome = FollowPerson()(self.task_bb)
         except Exception as exc:
@@ -695,7 +711,11 @@ class DispatchSkill(yasmin.State):
             if self._go_to_location(location) != "succeeded":
                 return "failed"
 
+        self._say(f"I am looking for the {spoken}.")
         matches = self._search_objects(target, first_match=True)
+        if not matches and self._object_detector == "open_vocab":
+            self.node.get_logger().info(f"Open-vocab found no '{spoken}', retrying with YOLO")
+            matches = self._search_objects(target, first_match=True, yolo=True)
         if matches:
             best = max(matches, key=lambda d: d.confidence)
             self._record_found_object(best, matches)
@@ -713,6 +733,7 @@ class DispatchSkill(yasmin.State):
             if self._go_to_location(location) != "succeeded":
                 return "failed"
 
+        self._say(f"I am counting the {target or 'objects'}.")
         # Counting uses YOLO (Detect3D): it finds every instance, DINO often only one
         matches = self._search_objects(target, polygon=self._location_polygon(location), yolo=True)
         self._play_motion("look_centre")
@@ -722,8 +743,10 @@ class DispatchSkill(yasmin.State):
 
         count = len(matches)
         self.task_bb["count"] = count
+        self.task_bb["result"] = count
         self.task_bb["object_detections"] = matches
-        self._say(f"I counted {count} {target}.")
+        plural = "" if count == 1 or target.endswith("s") else "s"
+        self._say(f"I counted {count} {target}{plural}.")
         return "succeeded"
 
     def _count_people(self, args: dict[str, Any]):
@@ -736,6 +759,7 @@ class DispatchSkill(yasmin.State):
             if self._go_to_location(location) != "succeeded":
                 return "failed"
         polygon = self._location_polygon(location)
+        self._say("I am counting the people.")
 
         if gesture:
             if gesture not in VALID_GESTURES:
@@ -765,6 +789,7 @@ class DispatchSkill(yasmin.State):
 
         count = len(people)
         self.task_bb["count"] = count
+        self.task_bb["result"] = count
         word = "person" if count == 1 else "people"
         self._say(f"I counted {count} {word}{suffix}.")
         return "succeeded"
@@ -792,6 +817,7 @@ class DispatchSkill(yasmin.State):
             if self._go_to_location(location) != "succeeded":
                 return "failed"
 
+        self._say(f"I am looking for the {prop} {spoken}.")
         matches = self._search_objects(target)
         if not matches:
             self._say(f"I cannot see any {spoken}.")
@@ -826,19 +852,21 @@ class DispatchSkill(yasmin.State):
             chosen = min(matches, key=weight)
 
         self._record_found_object(chosen, matches)
-        self._say(
-            f"The {prop} {spoken} is the {self._object_label(chosen.name, target)}."
-        )
+        label = self._object_label(chosen.name, target)
+        self.task_bb["result"] = label
+        self._say(f"The {prop} {spoken} is the {label}.")
         return "succeeded"
 
     def _execute_step(self, skill, args: Optional[dict] = None):
         args = args or {}
         if skill == "say":  # CHECKED
             text = args.get("text", "")
-            count = (
-                self.task_bb["count"] if "count" in self.task_bb.keys() else "unknown"
-            )
-            return self._say(text.replace("{count}", str(count)))
+            if "[result]" in text or "{count}" in text:
+                if "result" not in self.task_bb.keys():
+                    return self._say("I'm sorry, I could not find that out.")
+                result = str(self.task_bb["result"])
+                text = text.replace("[result]", result).replace("{count}", result)
+            return self._say(text)
         if skill == "go_to_location":  # CHECKED
             return self._go_to_location(args.get("location", ""))
         if skill == "guide_person":  # SHOULD WORK (only uses go_to_location)
@@ -875,6 +903,7 @@ class DispatchSkill(yasmin.State):
     def execute(self, blackboard):
 
         self.task_bb = yasmin.Blackboard()  # Create new shared Blackboard for the task
+        self._current_location = None
         for step in blackboard["steps"]:
             skill, args = step.get("skill", ""), step.get("args", {})
             try:
@@ -886,9 +915,7 @@ class DispatchSkill(yasmin.State):
                 self.node.get_logger().warning(
                     f"Skill '{skill}' ended with '{outcome}'"
                 )
-                self._say(
-                    "I couldn't complete that step. Moving to the next part of the plan."
-                )
+                self._say("I could not complete that step. Moving on.")
             time.sleep(0.5)
         return "succeeded"
 
