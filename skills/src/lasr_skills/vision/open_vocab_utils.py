@@ -58,6 +58,33 @@ def iou(a, b):
     return inter / union if union > 0 else 0.0
 
 
+def _inside(a, b):
+    """Fraction of box a's area that lies inside box b ([cx, cy, w, h])."""
+    ix = max(0.0, min(a[0] + a[2] / 2, b[0] + b[2] / 2) - max(a[0] - a[2] / 2, b[0] - b[2] / 2))
+    iy = max(0.0, min(a[1] + a[3] / 2, b[1] + b[3] / 2) - max(a[1] - a[3] / 2, b[1] - b[3] / 2))
+    area = a[2] * a[3]
+    return ix * iy / area if area > 0 else 0.0
+
+
+def drop_group_boxes(dets, inside=0.8):
+    """dets: [(label, confidence, box)]. Grounding DINO often adds one box around a group of
+    objects (two cans side by side) as well as a box per object; the group box can win NMS and
+    hide the objects. Drops every box that mostly contains two or more other, smaller boxes."""
+    keep = []
+    for d in dets:
+        area = d[2][2] * d[2][3]
+        inner = sum(
+            1
+            for o in dets
+            if o is not d
+            and o[2][2] * o[2][3] < 0.7 * area
+            and _inside(o[2], d[2]) >= inside
+        )
+        if inner < 2:
+            keep.append(d)
+    return keep
+
+
 def nms(dets, iou_threshold=0.5):
     """dets: [(label, confidence, box)]. Keeps the most confident box of each overlapping group,
     whatever its label (DINO often puts two labels on one object)."""
@@ -80,9 +107,15 @@ def box_depth(depth_m, box, frac=0.25):
     return float(np.median(patch)) if patch.size else None
 
 
-def draw(bgr, dets):
-    """Copy of the image with each (label, confidence, box) drawn on it."""
+def draw(bgr, dets, dropped=()):
+    """Copy of the image with each (label, confidence, box) drawn on it (green), and the
+    `dropped` raw detector boxes as thin red outlines with their phrase and confidence."""
     out = bgr.copy()
+    for label, conf, (cx, cy, w, h) in dropped:
+        p1, p2 = (int(cx - w / 2), int(cy - h / 2)), (int(cx + w / 2), int(cy + h / 2))
+        cv2.rectangle(out, p1, p2, (0, 0, 255), 1)
+        cv2.putText(out, f"{label} {conf:.2f}", (p1[0] + 2, p2[1] - 4),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 0, 255), 1)
     for label, conf, (cx, cy, w, h) in dets:
         p1, p2 = (int(cx - w / 2), int(cy - h / 2)), (int(cx + w / 2), int(cy + h / 2))
         cv2.rectangle(out, p1, p2, (0, 200, 0), 2)

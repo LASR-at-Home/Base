@@ -9,6 +9,7 @@ import yasmin_ros
 from std_msgs.msg import Header
 from geometry_msgs.msg import Point, Pose, Quaternion, PointStamped
 from sensor_msgs.msg import Image
+from visualization_msgs.msg import Marker, MarkerArray
 
 from GPSR.world import load_locations, load_objects, normalise_name
 from GPSR.tts import say
@@ -75,7 +76,9 @@ class DispatchSkill(yasmin.State):
         self._detectors: dict[tuple, Detect3D] = {}
         # Objects: "open_vocab" (Grounding DINO, finds non-COCO objects) or "yolo"
         self._object_detector = str(self._param("object_detector", "open_vocab"))
-        self._open_vocab_vlm = bool(self._param("open_vocab_vlm", True))
+        self._open_vocab_vlm = bool(self._param("open_vocab_vlm", False))
+        self._open_vocab_box = float(self._param("open_vocab_box_threshold", 0.3))
+        self._target_pub = None  # /gpsr/target markers, created on first use
 
         self.task_bb = None
 
@@ -360,7 +363,7 @@ class DispatchSkill(yasmin.State):
             self.node.get_logger().info(
                 f"Person is at ({point.point.x:.2f}, {point.point.y:.2f}, {point.point.z:.2f})"
             )
-            self._look_at(point)
+            self._look_at(point, "person to describe")
             image = self._crop_image(self.task_bb["image_raw"], person.xywh)
         self.task_bb["image_raw"] = image
         try:
@@ -423,7 +426,7 @@ class DispatchSkill(yasmin.State):
                 self.node.get_logger().info(
                     f"Person is at ({loc.point.x:.2f}, {loc.point.y:.2f}, {loc.point.z:.2f})"
                 )
-                self._look_at(loc)
+                self._look_at(loc, f"{gesture_clean} person")
                 self._say(f"I found someone with gesture {gesture_clean}.")
                 return "succeeded"
 
@@ -435,7 +438,7 @@ class DispatchSkill(yasmin.State):
                 self.node.get_logger().info(
                     f"Person is at ({loc.point.x:.2f}, {loc.point.y:.2f}, {loc.point.z:.2f})"
                 )
-                self._look_at(loc)
+                self._look_at(loc, f"{gesture_clean} person")
                 self._say(f"I found someone with gesture {gesture_clean}.")
                 return "succeeded"
 
@@ -450,7 +453,7 @@ class DispatchSkill(yasmin.State):
                 self.node.get_logger().info(
                     f"Person is at ({loc.point.x:.2f}, {loc.point.y:.2f}, {loc.point.z:.2f})"
                 )
-                self._look_at(loc)
+                self._look_at(loc, name)
                 self._say(f"I found someone who may be {name}.")
                 return "succeeded"
 
@@ -477,7 +480,7 @@ class DispatchSkill(yasmin.State):
             self.node.get_logger().info(
                 f"Person is at ({point.point.x:.2f}, {point.point.y:.2f}, {point.point.z:.2f})"
             )
-            self._look_at(point)
+            self._look_at(point, "person")
             self._say("I found a person.")
             return "succeeded"
 
@@ -491,7 +494,7 @@ class DispatchSkill(yasmin.State):
             self.node.get_logger().info(
                 f"'{obj}' is at ({point.point.x:.2f}, {point.point.y:.2f}, {point.point.z:.2f})"
             )
-            self._look_at(point)
+            self._look_at(point, obj)
         try:
             outcome = ReceiveObject(object_name=obj)(self.task_bb)
         except Exception as exc:
@@ -524,7 +527,7 @@ class DispatchSkill(yasmin.State):
             self.node.get_logger().info(
                 f"Person is at ({point.point.x:.2f}, {point.point.y:.2f}, {point.point.z:.2f})"
             )
-            self._look_at(point)
+            self._look_at(point, "handover person")
         try:
             outcome = HandoverObject(object_name=obj)(self.task_bb)
         except Exception as exc:
@@ -554,7 +557,25 @@ class DispatchSkill(yasmin.State):
             self.node.get_logger().error(f"PlayMotion '{motion_name}' failed: {exc}")
             return False
 
-    def _look_at(self, point: PointStamped) -> bool:
+    def _look_at(self, point: PointStamped, label: str = "target") -> bool:
+        # RViz proof of what was chosen: sphere + label on /gpsr/target
+        try:
+            if self._target_pub is None:
+                self._target_pub = self.node.create_publisher(MarkerArray, "/gpsr/target", 10)
+            sphere = Marker(header=point.header, ns="gpsr_target", id=0, type=Marker.SPHERE)
+            sphere.pose.position = point.point
+            sphere.pose.orientation.w = 1.0
+            sphere.scale.x = sphere.scale.y = sphere.scale.z = 0.15
+            sphere.color.g, sphere.color.a = 1.0, 1.0
+            text = Marker(header=point.header, ns="gpsr_target", id=1, type=Marker.TEXT_VIEW_FACING, text=label)
+            text.pose.position.x, text.pose.position.y = point.point.x, point.point.y
+            text.pose.position.z = point.point.z + 0.25
+            text.pose.orientation.w = 1.0
+            text.scale.z = 0.15
+            text.color.r = text.color.g = text.color.b = text.color.a = 1.0
+            self._target_pub.publish(MarkerArray(markers=[sphere, text]))
+        except Exception as exc:
+            self.node.get_logger().warning(f"Target marker not published: {exc}")
         try:
             return LookToPoint(pointstamped=point)(self.task_bb) == "succeeded"
         except Exception as exc:
@@ -600,6 +621,7 @@ class DispatchSkill(yasmin.State):
                 prompts=prompts,
                 names=names,
                 vlm=self._open_vocab_vlm,
+                box_threshold=self._open_vocab_box,
                 require_point=True,  # no depth = no point to filter / look at
             )(self.task_bb)
         except Exception as exc:
@@ -636,8 +658,11 @@ class DispatchSkill(yasmin.State):
                 detections = self._detect()
             if detections is None:
                 continue
-            matches = self._in_polygon(
-                [d for d in detections if self._matches_object(d.name, target)], polygon
+            named = [d for d in detections if self._matches_object(d.name, target)]
+            matches = self._in_polygon(named, polygon)
+            self.node.get_logger().info(
+                f"[{motion}] {len(detections)} detected, {len(named)} match '{target}', "
+                f"{len(matches)} inside the location"
             )
             if best is None or len(matches) > len(best):
                 best = matches
@@ -658,7 +683,7 @@ class DispatchSkill(yasmin.State):
         self.node.get_logger().info(
             f"'{detection.name}' is at ({point.point.x:.2f}, {point.point.y:.2f}, {point.point.z:.2f})"
         )
-        if not self._look_at(point):
+        if not self._look_at(point, detection.name):
             self.node.get_logger().warning(f"Could not look at '{detection.name}'")
 
     def _find_object(self, args: dict[str, Any]):

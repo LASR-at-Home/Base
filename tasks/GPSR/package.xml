@@ -16,6 +16,7 @@
   <depend>robot_ui</depend>
   <depend>lasr_helper_interfaces</depend>
   <depend>lasr_vision_open_vocabulary</depend>
+  <depend>visualization_msgs</depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>

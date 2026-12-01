@@ -51,7 +51,7 @@ ollama create gemma3-4b-8k -f <path>/Base/tasks/GPSR/external/Modelfile   # plan
 | `input_mode` | `"keyboard"` | State machine only: `"keyboard"` or `"microphone"` (the service picks per call) |
 | `skip_entrance` | `true` | Full task only: `true` skips door detection and `entrance_point` and starts at the instruction point. **Set `false` in the arena.** |
 | `object_detector` | `"open_vocab"` | Object skills: `"open_vocab"` (Grounding DINO, finds non-COCO objects, prompted with `prompt` from `objects.yaml`) or `"yolo"`. Falls back to YOLO if open-vocab fails |
-| `open_vocab_vlm` | `true` | Check each open-vocab detection with the VLM (Ollama `qwen2.5vl:3b`, `ollama pull qwen2.5vl:3b`) |
+| `open_vocab_vlm` | `false` | `true`: also check each open-vocab detection with the VLM (Ollama `qwen2.5vl:3b`, `ollama pull qwen2.5vl:3b`) |
 | `object_detection_confidence` | `0.5` | YOLO confidence (people, and objects with `object_detector: "yolo"`). Lower it if objects are missed |
 | `instruction_point` / `entrance_point` | | Poses used by the full task. `entrance_point` still has arena values |
 | `use_cloud`, `llm_*`, `cloud_*` | | Local Ollama vs cloud LLM |

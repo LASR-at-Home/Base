@@ -342,10 +342,23 @@ class DetectObjectsOpenVocab(yasmin.State):
             for d in resp.detections
             if len(d.xywh) >= 4
         ]
+        # Weaker instances of an object often come back from DINO with an empty or
+        # partial phrase (no token over text_threshold), so label_for() finds no
+        # query and they were dropped. With a single query every box is that object.
+        single = self._labels[self._queries[0]] if len(self._queries) == 1 else None
         named = [
-            (ov.label_for(n, self._queries, self._labels), c, b) for n, c, b in raw
+            (ov.label_for(n, self._queries, self._labels) or single, c, b)
+            for n, c, b in raw
         ]
-        dets = ov.nms([d for d in named if d[0]], self._nms_iou)
+        # Group boxes out first, so they cannot suppress the objects inside them (counting)
+        for (phrase, conf, box), (label, _, _) in zip(raw, named):
+            yasmin.YASMIN_LOG_INFO(
+                f"  raw: '{phrase}' -> {label} {conf:.2f} box {[int(v) for v in box]}"
+            )
+        dets = ov.nms(ov.drop_group_boxes([d for d in named if d[0]]), self._nms_iou)
+        yasmin.YASMIN_LOG_INFO(
+            f"Detector returned {len(raw)} box(es), {len(dets)} kept after group-box removal and NMS"
+        )
 
         bgr = None
         try:
@@ -401,7 +414,10 @@ class DetectObjectsOpenVocab(yasmin.State):
             try:
                 img = self._bridge.cv2_to_imgmsg(
                     ov.draw(
-                        bgr, [(d.name, d.confidence, boxes[id(d)]) for d in detections]
+                        bgr,
+                        [(d.name, d.confidence, boxes[id(d)]) for d in detections],
+                        # every raw box that did not end up in the result, in red
+                        [r for r in raw if r[2] not in {boxes[id(d)] for d in detections}],
                     ),
                     encoding="bgr8",
                 )

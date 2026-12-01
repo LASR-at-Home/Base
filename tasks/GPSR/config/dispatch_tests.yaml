@@ -44,8 +44,8 @@ cases:
   lightest_dish:
     - {skill: find_object_by_property, args: {property: lightest, object: dish, location: computer desk}}
   count_at_placement:  # polygon-filtered count at a placement location, then speak the stored count
-    - {skill: count_objects, args: {object: drinks, location: dining table}}
-    - {skill: say, args: {text: "There are {count} drinks on the dining table."}}
+    - {skill: count_objects, args: {object: water bottle, location: dining table}}
+    - {skill: say, args: {text: "There are {count} on the dining table."}}
 
   # --- manipulation (human assisted) ---
   pick_and_give:
