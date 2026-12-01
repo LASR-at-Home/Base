@@ -49,7 +49,7 @@ VALID_GESTURES = [
 ]
 
 # Head poses used when searching a location for objects
-SEARCH_MOTIONS = ["look_centre", "look_down_centre"]
+SEARCH_MOTIONS = ["look_down_centre"]
 
 OBJECT_PROPERTIES = ["biggest", "smallest", "heaviest", "lightest", "thinnest"]
 SIZE_RANK = {"small": 0, "medium": 1, "large": 2}

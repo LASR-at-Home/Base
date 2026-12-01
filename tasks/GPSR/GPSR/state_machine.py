@@ -70,9 +70,18 @@ class GPSR(yasmin.StateMachine):
                 msg_type=Empty,
             ),
             transitions={
-                "succeeded": "SAY_START",
-                "failed": "WAIT_START",
+                "succeeded": "START_WAIT",
+                "failed": "START_WAIT",
                 "canceled": "failed",
+            },
+        )
+
+        self.add_state(
+            "START_WAIT",
+            Wait(5),
+            transitions={
+                "succeeded": "SAY_START",
+                "failed": "SAY_START",
             },
         )
 

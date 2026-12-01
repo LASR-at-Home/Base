@@ -58,6 +58,10 @@ cases:
     - {skill: pick_up, args: {object: paper cup}}
     - {skill: place_object, args: {object: paper cup, location: tv stand}}
 
+  pick_up_pringles:
+    - {skill: pick_up, args: {object: pringles}}
+    - {skill: give_to_person, args: {object: pringles}}
+
   # --- people (needs a helper) ---
   find_waving:
     - {skill: find_person, args: {gesture: waving, location: living room}}
