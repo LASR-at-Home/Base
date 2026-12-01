@@ -89,6 +89,14 @@ def generate_launch_description():
         )
     )
 
+    microphone = Node(
+        package="microphone",
+        executable="mic",
+        name="microphone_node",
+        output="screen",
+        parameters=[{"mic_device": LaunchConfiguration("mic_device")}],
+    )
+
     whisper_server = Node(
         package="lasr_speech_recognition_whisper",
         executable="transcribe_microphone_server",
@@ -121,6 +129,7 @@ def generate_launch_description():
                 default_value="mic",
                 description='Command input source: "keyboard" or "mic"',
             ),
+            microphone,
             sim,
             whisper_server,
             load_motions,
