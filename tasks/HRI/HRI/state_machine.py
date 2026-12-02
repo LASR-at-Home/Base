@@ -17,7 +17,7 @@ from lasr_skills import (
     FollowPerson,
     ReceiveObject,
     DetectDoorbell,
-    Wait
+    Wait,
 )
 
 from HRI.states import *
@@ -70,13 +70,9 @@ class HRI(yasmin.StateMachine):
         )
 
         self.add_state(
-            'WAIT_FOR_HOST_TO_MOVE',
+            "WAIT_FOR_HOST_TO_MOVE",
             Wait(wait_time=5.0),
-            transitions={
-                'succeeded': 'START_TIMER',
-                'failed': 'START_TIMER'
-            }
-            
+            transitions={"succeeded": "START_TIMER", "failed": "START_TIMER"},
         )
 
         self.add_state(
@@ -97,9 +93,7 @@ class HRI(yasmin.StateMachine):
 
         self.add_state(
             "SAY_WAITING_DOORBELL",
-            Say(
-                text="I am waiting for the doorbell."
-            ),
+            Say(text="I am waiting for the doorbell."),
             transitions={
                 "succeeded": "WAIT_FOR_DOORBELL",
                 "canceled": "failed",
@@ -115,9 +109,7 @@ class HRI(yasmin.StateMachine):
 
         self.add_state(
             "SAY_MISSED_DOORBELL",
-            Say(
-                text="I missed the doorbell."
-            ),
+            Say(text="I missed the doorbell."),
             transitions={
                 "succeeded": "GO_TO_DOOR",
                 "canceled": "failed",
@@ -127,9 +119,7 @@ class HRI(yasmin.StateMachine):
 
         self.add_state(
             "ASK_OPEN_DOOR",
-            Say(
-                text="I heard the doorbell."
-            ),
+            Say(text="I heard the doorbell."),
             transitions={
                 "succeeded": "GO_TO_DOOR",
                 "canceled": "failed",

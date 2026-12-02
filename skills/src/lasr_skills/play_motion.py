@@ -20,7 +20,9 @@ class PlayMotion(yasmin_ros.ActionState):
         forever."""
         kwargs = {}
         if timeout is not None:
-            kwargs = dict(wait_timeout=timeout, response_timeout=timeout, maximum_retry=0)
+            kwargs = dict(
+                wait_timeout=timeout, response_timeout=timeout, maximum_retry=0
+            )
         super().__init__(
             action_name="/play_motion2",
             action_type=PlayMotion2,

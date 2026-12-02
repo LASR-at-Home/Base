@@ -112,7 +112,9 @@ class ScriptedPerson(Node):
                 self.start_pose = (st["x"], st["y"], st.get("yaw", 0.0))
 
         self.cmd_pub = self.create_publisher(Twist, f"/{self.name}/cmd_vel", 10)
-        self.gt_pub = self.create_publisher(PoseStamped, f"/{self.name}/ground_truth", 10)
+        self.gt_pub = self.create_publisher(
+            PoseStamped, f"/{self.name}/ground_truth", 10
+        )
         self.status_pub = self.create_publisher(String, f"/{self.name}/status", 10)
         self.create_subscription(Odometry, f"/{self.name}/odom", self._odom_cb, 10)
         self.robot = None
@@ -159,14 +161,20 @@ class ScriptedPerson(Node):
         self.get_logger().info(f"Spawned {self.name}: {fut.result()}")
 
     def _robot_cb(self, msg: Odometry):
-        self.robot = (msg.pose.pose.position.x, msg.pose.pose.position.y, _yaw(msg.pose.pose.orientation))
+        self.robot = (
+            msg.pose.pose.position.x,
+            msg.pose.pose.position.y,
+            _yaw(msg.pose.pose.orientation),
+        )
 
     def _start_once(self):
         if not self.started:
             self._go_cb(None)
 
     def _go_cb(self, _):
-        self.get_logger().info(f"{self.name}: starting scenario ({len(self.steps)} steps)")
+        self.get_logger().info(
+            f"{self.name}: starting scenario ({len(self.steps)} steps)"
+        )
         self.started = True
 
     def _odom_cb(self, msg: Odometry):
@@ -207,7 +215,9 @@ class ScriptedPerson(Node):
             rx, ry, ryaw = self.robot  # fixed once, when this step starts
             step["x"] = rx + step["robot_front"] * math.cos(ryaw)
             step["y"] = ry + step["robot_front"] * math.sin(ryaw)
-            self.get_logger().info(f"walking to the robot's front: ({step['x']:.2f}, {step['y']:.2f})")
+            self.get_logger().info(
+                f"walking to the robot's front: ({step['x']:.2f}, {step['y']:.2f})"
+            )
 
         self.status = "walking"
         px, py = self.pose.position.x, self.pose.position.y

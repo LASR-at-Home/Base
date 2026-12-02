@@ -4,6 +4,7 @@ Plot a follow_evaluator run: robot/host paths in the world frame and distance ov
 
     plot_run.py <run_dir> [<run_dir> ...]   ->  <run_dir>/plot.png for each
 """
+
 import csv
 import json
 import os
@@ -20,8 +21,17 @@ def plot(run_dir):
         rows = list(csv.DictReader(f))
     if not rows:
         return
-    num = lambda k: [float(r[k]) if r[k] not in ("", "nan") else float("nan") for r in rows]  # noqa: E731
-    t, rx, ry, hx, hy, dist = num("t"), num("rx"), num("ry"), num("hx"), num("hy"), num("dist")
+    num = lambda k: [
+        float(r[k]) if r[k] not in ("", "nan") else float("nan") for r in rows
+    ]  # noqa: E731
+    t, rx, ry, hx, hy, dist = (
+        num("t"),
+        num("rx"),
+        num("ry"),
+        num("hx"),
+        num("hy"),
+        num("dist"),
+    )
     err = num("est_err")
     summary = {}
     sp = os.path.join(run_dir, "summary.json")
@@ -56,7 +66,9 @@ def plot(run_dir):
     b.grid(alpha=0.3)
     b.legend(loc="upper left", fontsize=8)
     txt = "\n".join(f"{k}: {v}" for k, v in summary.items())
-    b.text(1.02, 1.0, txt, transform=b.transAxes, fontsize=7, va="top", family="monospace")
+    b.text(
+        1.02, 1.0, txt, transform=b.transAxes, fontsize=7, va="top", family="monospace"
+    )
     fig.tight_layout()
     fig.savefig(os.path.join(run_dir, "plot.png"), dpi=90)
     plt.close(fig)

@@ -41,8 +41,12 @@ class SimStubs(Node):
         self.declare_parameter("reply", "oracle")
         self.declare_parameter("host", "test_person")
         self.host_status = None
-        self.create_subscription(String, f"/{self.get_parameter('host').value}/status",
-                                 lambda m: setattr(self, "host_status", m.data), 10)
+        self.create_subscription(
+            String,
+            f"/{self.get_parameter('host').value}/status",
+            lambda m: setattr(self, "host_status", m.data),
+            10,
+        )
         self.declare_parameter("reply_delay", 1.0)
         self.cb = ReentrantCallbackGroup()
 
@@ -52,21 +56,28 @@ class SimStubs(Node):
         self.create_subscription(JointState, "/joint_states", self._js_cb, 10)
 
         self.traj_client = ActionClient(
-            self, FollowJointTrajectory, "/head_controller/follow_joint_trajectory",
+            self,
+            FollowJointTrajectory,
+            "/head_controller/follow_joint_trajectory",
             callback_group=self.cb,
         )
         self._latest_goal = 0
         self._lock = threading.Lock()
         ActionServer(
-            self, PointHead, "/head_controller/point_head_action",
+            self,
+            PointHead,
+            "/head_controller/point_head_action",
             execute_callback=self._point_head,
             goal_callback=lambda _: GoalResponse.ACCEPT,
             cancel_callback=lambda _: CancelResponse.ACCEPT,
             callback_group=self.cb,
         )
         ActionServer(
-            self, TranscribeSpeech, "transcribe_speech",
-            execute_callback=self._transcribe, callback_group=self.cb,
+            self,
+            TranscribeSpeech,
+            "transcribe_speech",
+            execute_callback=self._transcribe,
+            callback_group=self.cb,
         )
         self.get_logger().info("Sim stubs ready (point_head_action, transcribe_speech)")
 
@@ -78,12 +89,16 @@ class SimStubs(Node):
 
     def _pan_tilt(self, target):
         t = self.tf_buffer.lookup_transform(
-            "torso_lift_link", target.header.frame_id, rclpy.time.Time(),
+            "torso_lift_link",
+            target.header.frame_id,
+            rclpy.time.Time(),
             timeout=Duration(seconds=0.5),
         )
         p = do_transform_point(target, t).point
         h = self.tf_buffer.lookup_transform(
-            "torso_lift_link", "head_2_link", rclpy.time.Time(),
+            "torso_lift_link",
+            "head_2_link",
+            rclpy.time.Time(),
             timeout=Duration(seconds=0.5),
         ).transform.translation
         dx, dy, dz = p.x - h.x, p.y - h.y, p.z - h.z

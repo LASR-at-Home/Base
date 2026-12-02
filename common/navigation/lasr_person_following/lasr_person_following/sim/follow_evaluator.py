@@ -83,8 +83,14 @@ class FollowEvaluator(Node):
             LaserScan, "/scan_raw", self._scan_cb, qos_profile_sensor_data
         )
         self.amcl = None
-        self.create_subscription(PoseWithCovarianceStamped, "/amcl_pose",
-                                 lambda m: setattr(self, "amcl", (m.pose.pose.position.x, m.pose.pose.position.y)), 10)
+        self.create_subscription(
+            PoseWithCovarianceStamped,
+            "/amcl_pose",
+            lambda m: setattr(
+                self, "amcl", (m.pose.pose.position.x, m.pose.pose.position.y)
+            ),
+            10,
+        )
 
         self.rows = []
         self.t0 = None
@@ -113,12 +119,16 @@ class FollowEvaluator(Node):
         """Store the estimate in `world`: odom via TF, then world <- odom from GT."""
         try:
             if m.header.frame_id != "odom":
-                t = self.tf_buffer.lookup_transform("odom", m.header.frame_id, rclpy.time.Time())
+                t = self.tf_buffer.lookup_transform(
+                    "odom", m.header.frame_id, rclpy.time.Time()
+                )
                 m = do_transform_point(m, t)
             wx, wy = self._odom_to_world(m.point.x, m.point.y)
             self.estimate = (wx, wy, self._now())
         except Exception as e:
-            self.get_logger().warn(f"estimate TF failed: {e}", throttle_duration_sec=5.0)
+            self.get_logger().warn(
+                f"estimate TF failed: {e}", throttle_duration_sec=5.0
+            )
 
     def _now(self):
         """Sim time (use_sim_time) so durations are independent of the real-time factor."""
@@ -126,7 +136,9 @@ class FollowEvaluator(Node):
 
     def _odom_to_world(self, x, y):
         """world <- odom = GT(world <- base) * inv(TF(odom <- base)). Handles odom drift."""
-        t = self.tf_buffer.lookup_transform("odom", "base_footprint", rclpy.time.Time()).transform
+        t = self.tf_buffer.lookup_transform(
+            "odom", "base_footprint", rclpy.time.Time()
+        ).transform
         q = t.rotation
         oyaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
         gx, gy, gyaw = self.robot
@@ -152,7 +164,9 @@ class FollowEvaluator(Node):
             if self.created is None:
                 self.created = now
             elif now - self.created > 120.0:
-                self.get_logger().error("SUMMARY {\"error\": \"host never started walking\"}")
+                self.get_logger().error(
+                    'SUMMARY {"error": "host never started walking"}'
+                )
                 self.finished = True
                 raise SystemExit
             return
@@ -165,8 +179,10 @@ class FollowEvaluator(Node):
         hx, hy = self.host_pos
         dist = math.hypot(hx - rx, hy - ry)
         bearing = math.degrees(
-            math.atan2(math.sin(math.atan2(hy - ry, hx - rx) - ryaw),
-                       math.cos(math.atan2(hy - ry, hx - rx) - ryaw))
+            math.atan2(
+                math.sin(math.atan2(hy - ry, hx - rx) - ryaw),
+                math.cos(math.atan2(hy - ry, hx - rx) - ryaw),
+            )
         )
         est_err = math.nan
         est_age = math.nan
@@ -175,10 +191,14 @@ class FollowEvaluator(Node):
             est_age = now - self.estimate[2]
         d_dist = math.nan
         if self.distractor_pos is not None:
-            d_dist = math.hypot(self.distractor_pos[0] - rx, self.distractor_pos[1] - ry)
+            d_dist = math.hypot(
+                self.distractor_pos[0] - rx, self.distractor_pos[1] - ry
+            )
             if self.estimate is not None:
-                d_est = math.hypot(self.estimate[0] - self.distractor_pos[0],
-                                   self.estimate[1] - self.distractor_pos[1])
+                d_est = math.hypot(
+                    self.estimate[0] - self.distractor_pos[0],
+                    self.estimate[1] - self.distractor_pos[1],
+                )
                 est_on_distractor = d_est < est_err
             else:
                 est_on_distractor = False
@@ -191,12 +211,25 @@ class FollowEvaluator(Node):
             ex = mx + math.cos(myaw) * rx - math.sin(myaw) * ry
             ey = my + math.sin(myaw) * rx + math.cos(myaw) * ry
             amcl_err = math.hypot(self.amcl[0] - ex, self.amcl[1] - ey)
-        self.rows.append(dict(amcl_err=amcl_err, 
-            t=round(t, 2), status=self.host_status, rx=rx, ry=ry, ryaw=ryaw,
-            hx=hx, hy=hy, dist=dist, bearing=bearing, est_err=est_err,
-            est_age=est_age, distractor_dist=d_dist, scan_min=self.scan_min,
-            est_on_distractor=est_on_distractor,
-        ))
+        self.rows.append(
+            dict(
+                amcl_err=amcl_err,
+                t=round(t, 2),
+                status=self.host_status,
+                rx=rx,
+                ry=ry,
+                ryaw=ryaw,
+                hx=hx,
+                hy=hy,
+                dist=dist,
+                bearing=bearing,
+                est_err=est_err,
+                est_age=est_age,
+                distractor_dist=d_dist,
+                scan_min=self.scan_min,
+                est_on_distractor=est_on_distractor,
+            )
+        )
 
         if self.host_status == "done" and self.done_at is None:
             self.done_at = now
@@ -237,19 +270,32 @@ class FollowEvaluator(Node):
 
         s = dict(
             duration=round(rows[-1]["t"], 1),
-            dist_mean_walking=round(float(dist[walking].mean()), 2) if walking.any() else None,
+            dist_mean_walking=(
+                round(float(dist[walking].mean()), 2) if walking.any() else None
+            ),
             dist_max=round(float(dist.max()), 2),
             dist_min=round(float(dist.min()), 2),
-            frac_dist_in_0_9_to_2_0_walking=round(
-                float(((dist >= 0.9) & (dist <= 2.0))[walking].mean()), 3
-            ) if walking.any() else None,
+            frac_dist_in_0_9_to_2_0_walking=(
+                round(float(((dist >= 0.9) & (dist <= 2.0))[walking].mean()), 3)
+                if walking.any()
+                else None
+            ),
             frac_left_behind=round(float(behind.mean()), 3),
             left_behind_events=behind_events,
             final_dist=round(final["dist"], 2),
             arrived=bool(final["dist"] <= self.arrive_distance),
             min_scan_range=round(float(min(r["scan_min"] for r in rows)), 2),
-            robot_travel=round(float(np.sum(np.hypot(
-                np.diff([r["rx"] for r in rows]), np.diff([r["ry"] for r in rows])))), 2),
+            robot_travel=round(
+                float(
+                    np.sum(
+                        np.hypot(
+                            np.diff([r["rx"] for r in rows]),
+                            np.diff([r["ry"] for r in rows]),
+                        )
+                    )
+                ),
+                2,
+            ),
         )
         if np.isfinite(est_err).any():
             active = np.array([r["status"] != "done" for r in rows])  # scenario running

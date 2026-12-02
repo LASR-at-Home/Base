@@ -104,7 +104,9 @@ class Track:
             if self.appearance is None:
                 self.appearance = det.appearance.copy()
             else:
-                self.appearance = (1 - appearance_rate) * self.appearance + appearance_rate * det.appearance
+                self.appearance = (
+                    1 - appearance_rate
+                ) * self.appearance + appearance_rate * det.appearance
                 self.appearance /= max(self.appearance.sum(), 1e-9)
 
     # ---- accessors ----
@@ -145,7 +147,9 @@ class TrackerParams:
     # nobody else can be standing on the same spot
     appearance_veto_free_distance: float = 0.4  # m
     confirm_hits: int = 3
-    tentative_timeout: float = 0.6  # s without update before a tentative track is dropped
+    tentative_timeout: float = (
+        0.6  # s without update before a tentative track is dropped
+    )
     confirmed_timeout: float = 3.0  # s a confirmed track coasts before deletion
     max_speed: float = 2.0  # clamp on estimated speed (m/s)
     appearance_rate: float = 0.1
@@ -160,7 +164,9 @@ class MultiTracker:
         for tr in self.tracks:
             tr.predict(t)
 
-    def step(self, detections: List[Detection], t: float) -> List[Tuple[Track, Detection]]:
+    def step(
+        self, detections: List[Detection], t: float
+    ) -> List[Tuple[Track, Detection]]:
         """Predict to `t`, associate, update, manage lifecycle. Returns matched pairs."""
         self.predict(t)
         matches = []
@@ -195,7 +201,9 @@ class MultiTracker:
                 unmatched_dets.remove(j)
 
         for j in unmatched_dets:
-            self.tracks.append(Track(detections[j], self.p.accel_std, self.p.init_vel_std))
+            self.tracks.append(
+                Track(detections[j], self.p.accel_std, self.p.init_vel_std)
+            )
 
         for tr in self.tracks:
             if tr.state == TrackState.TENTATIVE and tr.hits >= self.p.confirm_hits:
@@ -209,16 +217,25 @@ class MultiTracker:
         return matches
 
     def _appearance_gate(self, tr: Track, det: Detection, sim: float) -> bool:
-        if tr.state != TrackState.CONFIRMED or tr.appearance is None or det.appearance is None:
+        if (
+            tr.state != TrackState.CONFIRMED
+            or tr.appearance is None
+            or det.appearance is None
+        ):
             return False
         px, py = tr.position
-        return (sim >= self.p.appearance_gate_similarity
-                and math.hypot(det.x - px, det.y - py)
-                <= self.p.appearance_gate_distance + 2.0 * tr.position_std())
+        return (
+            sim >= self.p.appearance_gate_similarity
+            and math.hypot(det.x - px, det.y - py)
+            <= self.p.appearance_gate_distance + 2.0 * tr.position_std()
+        )
 
     def _mahalanobis_capped(self, tr: Track, det: Detection) -> Optional[float]:
         px, py = tr.position
-        if math.hypot(det.x - px, det.y - py) > self.p.max_gate_distance + 2 * tr.position_std():
+        if (
+            math.hypot(det.x - px, det.y - py)
+            > self.p.max_gate_distance + 2 * tr.position_std()
+        ):
             return None
         d2 = tr.mahalanobis(det)
         return d2 if d2 <= self.p.gate_chi2 else None
@@ -255,7 +272,9 @@ class HostParams:
     reid_margin: float = 0.08  # host candidate must beat the next best by this
     reid_walk_speed: float = 1.5  # m/s, how far the host may have walked while lost
     reid_base_radius: float = 1.5  # m
-    reid_max_radius: float = 3.0  # m, never re-identify further than this from last seen
+    reid_max_radius: float = (
+        3.0  # m, never re-identify further than this from last seen
+    )
     # (further away -> the host is asked to come back instead of guessing)
     reid_predict_time: float = 2.0  # s of last velocity used to predict where they went
     appearance_rate: float = 0.05
@@ -315,7 +334,11 @@ class HostTracker:
             px, py = tr.position
             d = math.hypot(px - rx, py - ry)
             bearing = abs(_wrap(math.atan2(py - ry, px - rx) - ryaw))
-            if d <= self.p.lock_max_range and bearing <= self.p.lock_max_bearing and d < best_d:
+            if (
+                d <= self.p.lock_max_range
+                and bearing <= self.p.lock_max_bearing
+                and d < best_d
+            ):
                 best, best_d = tr, d
         if best is None:
             return False
@@ -361,23 +384,35 @@ class HostTracker:
             for other in self.tracker.confirmed():
                 # detected in the same camera frame as the host, somewhere else: definitely
                 # a different person (the host's own new track after a glitch is not)
-                if (other.id != track.id and other.last_update == track.last_update
-                        and math.hypot(other.position[0] - hx, other.position[1] - hy) > 1.0):
+                if (
+                    other.id != track.id
+                    and other.last_update == track.last_update
+                    and math.hypot(other.position[0] - hx, other.position[1] - hy) > 1.0
+                ):
                     self.others.add(other.id)
         else:
             # host briefly unseen: anyone detected meanwhile further away than the host
             # could have walked is someone else
-            reach = 2.0 + 2.0 * max(0.0, t - track.last_update)  # generous: walking + noise
+            reach = 2.0 + 2.0 * max(
+                0.0, t - track.last_update
+            )  # generous: walking + noise
             hx, hy = track.position
             for other in self.tracker.confirmed():
-                if (other.id != track.id and other.last_update > track.last_update
-                        and math.hypot(other.position[0] - hx, other.position[1] - hy) > reach):
+                if (
+                    other.id != track.id
+                    and other.last_update > track.last_update
+                    and math.hypot(other.position[0] - hx, other.position[1] - hy)
+                    > reach
+                ):
                     self.others.add(other.id)
         pos = track.position
         self.last_pos = pos
         self.last_vel = track.velocity
         if self.origin is not None:
-            self.travelled = max(self.travelled, math.hypot(pos[0] - self.origin[0], pos[1] - self.origin[1]))
+            self.travelled = max(
+                self.travelled,
+                math.hypot(pos[0] - self.origin[0], pos[1] - self.origin[1]),
+            )
 
         visible = t - track.last_update <= self.p.visible_timeout
         stationary, still_for = self._stationary(track, t, visible)
@@ -424,8 +459,10 @@ class HostTracker:
         Deliberately conservative: when in doubt the host stays lost (and is asked to come
         back) rather than risk following someone else."""
         lost_for = t - (self.last_seen if self.last_seen is not None else t)
-        radius = min(self.p.reid_max_radius,
-                     self.p.reid_base_radius + self.p.reid_walk_speed * lost_for)
+        radius = min(
+            self.p.reid_max_radius,
+            self.p.reid_base_radius + self.p.reid_walk_speed * lost_for,
+        )
         # centre of the search: where they were heading (up to 2 s of their last velocity)
         horizon = min(lost_for, self.p.reid_predict_time)
         cx = self.last_pos[0] + self.last_vel[0] * horizon
@@ -434,12 +471,16 @@ class HostTracker:
         for tr in self.tracker.confirmed():
             if tr.id in self.others:
                 continue  # was visible together with the host: someone else
-            if tr.first_seen < (self.last_seen or 0) - 0.5 and tr.last_update < (self.last_seen or 0):
+            if tr.first_seen < (self.last_seen or 0) - 0.5 and tr.last_update < (
+                self.last_seen or 0
+            ):
                 continue  # an old track not updated since we lost the host: not them
             sim = appearance_similarity(self.appearance, tr.appearance)
             px, py = tr.position
-            d = min(math.hypot(px - self.last_pos[0], py - self.last_pos[1]),
-                    math.hypot(px - cx, py - cy))
+            d = min(
+                math.hypot(px - self.last_pos[0], py - self.last_pos[1]),
+                math.hypot(px - cx, py - cy),
+            )
             if d > radius:
                 continue
             scored.append((sim, -d, tr))
@@ -466,8 +507,11 @@ class HostTracker:
             self.still_since = t
         still_for = t - self.still_since
         recently_seen = t - track.last_update <= self.p.stationary_seen_within
-        stationary = (still_for >= self.p.stationary_time and self.travelled >= self.p.min_travel
-                      and recently_seen)
+        stationary = (
+            still_for >= self.p.stationary_time
+            and self.travelled >= self.p.min_travel
+            and recently_seen
+        )
         return stationary, still_for
 
 

@@ -172,7 +172,7 @@ class GreetGuest(yasmin.StateMachine):
             },
         )
 
-        if guest_id == 'guest1':
+        if guest_id == "guest1":
             self.add_state(
                 "GET_NAME_DRINK_FACE",
                 conc_name_drink_face,
@@ -188,7 +188,9 @@ class GreetGuest(yasmin.StateMachine):
 
             self.add_state(
                 "SAY_WELCOME",
-                Say(format_str="Welcome to the party {}. Please follow me to be seated."),
+                Say(
+                    format_str="Welcome to the party {}. Please follow me to be seated."
+                ),
                 transitions={
                     "succeeded": "STOP_EYE_TRACKING_1",
                     "aborted": "failed",

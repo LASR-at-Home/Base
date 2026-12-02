@@ -85,7 +85,9 @@ class FollowManagerNode(Node):
         d("planner_frame", "map")
         d("robot_frame", "base_footprint")
         d("follow_distance", 1.0)  # m to keep behind the host
-        d("close_margin", 0.5)  # standing host within follow_distance + this: just face them
+        d(
+            "close_margin", 0.5
+        )  # standing host within follow_distance + this: just face them
         d("min_distance", 0.8)  # a goal is never closer than this to the host
         d("moving_speed", 0.25)  # m/s, host speed above which they count as walking
         d("lookahead", 2.0)  # s of host motion to aim ahead
@@ -97,7 +99,10 @@ class FollowManagerNode(Node):
         # speed limits while following (restored afterwards); empty name = skip
         d("follow_max_speed", 0.7)
         d("controller_node", "/controller_server")
-        d("controller_speed_params", ["FollowPath.max_vel_x", "FollowPath.max_speed_xy"])
+        d(
+            "controller_speed_params",
+            ["FollowPath.max_vel_x", "FollowPath.max_speed_xy"],
+        )
         d("smoother_node", "/velocity_smoother")
         d("smoother_speed_param", "max_velocity")
         # Nav2 recovery behaviours (default BT: spin 90 deg, wait, back up) only make the
@@ -111,7 +116,9 @@ class FollowManagerNode(Node):
         self.tf_buffer = tf2_ros.Buffer()
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
         self.rg = ReentrantCallbackGroup()
-        self.nav = ActionClient(self, NavigateToPose, "/navigate_to_pose", callback_group=self.rg)
+        self.nav = ActionClient(
+            self, NavigateToPose, "/navigate_to_pose", callback_group=self.rg
+        )
 
         self.host = None  # latest host_state dict
         self.create_subscription(String, self.p("host_state_topic"), self._host_cb, 10)
@@ -132,8 +139,11 @@ class FollowManagerNode(Node):
         self.recovering = set()
         for name in self.p("recovery_actions"):
             self.create_subscription(
-                GoalStatusArray, f"{name}/_action/status",
-                lambda msg, name=name: self._recovery_cb(name, msg), 10)
+                GoalStatusArray,
+                f"{name}/_action/status",
+                lambda msg, name=name: self._recovery_cb(name, msg),
+                10,
+            )
         self.create_timer(1.0 / self.p("rate"), self._tick)
 
     # ------------------------------------------------------------------ io
@@ -145,11 +155,19 @@ class FollowManagerNode(Node):
             pass
 
     def _recovery_cb(self, name, msg):
-        running = any(s.status in (GoalStatus.STATUS_ACCEPTED, GoalStatus.STATUS_EXECUTING)
-                      for s in msg.status_list)
-        if running and name not in self.recovering and self.active and self.goal_handle is not None:
-            self.get_logger().warn(f"Nav2 started recovery {name} while following: "
-                                   "cancelling the goal")
+        running = any(
+            s.status in (GoalStatus.STATUS_ACCEPTED, GoalStatus.STATUS_EXECUTING)
+            for s in msg.status_list
+        )
+        if (
+            running
+            and name not in self.recovering
+            and self.active
+            and self.goal_handle is not None
+        ):
+            self.get_logger().warn(
+                f"Nav2 started recovery {name} while following: " "cancelling the goal"
+            )
             self._cancel_goal()
         if running:
             self.recovering.add(name)
@@ -158,9 +176,13 @@ class FollowManagerNode(Node):
 
     def _lookup(self, target, source):
         try:
-            return self.tf_buffer.lookup_transform(target, source, rclpy.time.Time()).transform
+            return self.tf_buffer.lookup_transform(
+                target, source, rclpy.time.Time()
+            ).transform
         except Exception as e:
-            self.get_logger().warn(f"TF {target}<-{source}: {e}", throttle_duration_sec=5.0)
+            self.get_logger().warn(
+                f"TF {target}<-{source}: {e}", throttle_duration_sec=5.0
+            )
             return None
 
     def _robot_pose(self):
@@ -173,7 +195,9 @@ class FollowManagerNode(Node):
 
     def _param_call(self, node, srv_type, req, timeout=2.0):
         kind = "get" if srv_type is GetParameters else "set"
-        cli = self.create_client(srv_type, f"{node}/{kind}_parameters", callback_group=self.rg)
+        cli = self.create_client(
+            srv_type, f"{node}/{kind}_parameters", callback_group=self.rg
+        )
         if not cli.wait_for_service(timeout_sec=timeout):
             self.get_logger().warn(f"{node} parameter service unavailable")
             return None
@@ -194,32 +218,63 @@ class FollowManagerNode(Node):
             return
         ctrl, names = self.p("controller_node"), list(self.p("controller_speed_params"))
         if ctrl and names:
-            res = self._param_call(ctrl, GetParameters, GetParameters.Request(names=names))
+            res = self._param_call(
+                ctrl, GetParameters, GetParameters.Request(names=names)
+            )
             if res is not None:
                 self.saved_speed[ctrl] = [
-                    Parameter(n, value=pv.double_value) for n, pv in zip(names, res.values)
-                    if pv.type == ParameterType.PARAMETER_DOUBLE]
-                self._param_call(ctrl, SetParameters, SetParameters.Request(parameters=[
-                    Parameter(n, value=v).to_parameter_msg() for n in names]))
+                    Parameter(n, value=pv.double_value)
+                    for n, pv in zip(names, res.values)
+                    if pv.type == ParameterType.PARAMETER_DOUBLE
+                ]
+                self._param_call(
+                    ctrl,
+                    SetParameters,
+                    SetParameters.Request(
+                        parameters=[
+                            Parameter(n, value=v).to_parameter_msg() for n in names
+                        ]
+                    ),
+                )
         sm, sp = self.p("smoother_node"), self.p("smoother_speed_param")
         if sm and sp:
-            res = self._param_call(sm, GetParameters, GetParameters.Request(names=[sp, "min_velocity"]))
-            if (res is not None and len(res.values) == 2
-                    and res.values[0].type == ParameterType.PARAMETER_DOUBLE_ARRAY):
+            res = self._param_call(
+                sm, GetParameters, GetParameters.Request(names=[sp, "min_velocity"])
+            )
+            if (
+                res is not None
+                and len(res.values) == 2
+                and res.values[0].type == ParameterType.PARAMETER_DOUBLE_ARRAY
+            ):
                 mx = list(res.values[0].double_array_value)
                 mn = list(res.values[1].double_array_value)
-                self.saved_speed[sm] = [Parameter(sp, value=mx), Parameter("min_velocity", value=mn)]
+                self.saved_speed[sm] = [
+                    Parameter(sp, value=mx),
+                    Parameter("min_velocity", value=mn),
+                ]
                 mx2, mn2 = list(mx), list(mn)
                 mx2[0], mn2[0] = max(mx[0], v), min(mn[0], -v)
-                self._param_call(sm, SetParameters, SetParameters.Request(parameters=[
-                    Parameter(sp, value=mx2).to_parameter_msg(),
-                    Parameter("min_velocity", value=mn2).to_parameter_msg()]))
+                self._param_call(
+                    sm,
+                    SetParameters,
+                    SetParameters.Request(
+                        parameters=[
+                            Parameter(sp, value=mx2).to_parameter_msg(),
+                            Parameter("min_velocity", value=mn2).to_parameter_msg(),
+                        ]
+                    ),
+                )
         self.get_logger().info(f"Nav2 speed limit raised to {v} m/s for following")
 
     def _restore_speed(self):
         for node, params in self.saved_speed.items():
-            self._param_call(node, SetParameters, SetParameters.Request(
-                parameters=[pp.to_parameter_msg() for pp in params]))
+            self._param_call(
+                node,
+                SetParameters,
+                SetParameters.Request(
+                    parameters=[pp.to_parameter_msg() for pp in params]
+                ),
+            )
         if self.saved_speed:
             self.get_logger().info("Nav2 speed limits restored")
         self.saved_speed = {}
@@ -265,7 +320,12 @@ class FollowManagerNode(Node):
         host, robot = self.host, self._robot_pose()
         if host is not None:
             status["host"] = host.get("status")
-        if self.active and host is not None and robot is not None and host.get("x") is not None:
+        if (
+            self.active
+            and host is not None
+            and robot is not None
+            and host.get("x") is not None
+        ):
             status.update(self._follow(host, robot))
         status["nav"] = self.nav_state
         # settled: close to a standing host and no longer driving (safe to talk to them)
@@ -286,7 +346,9 @@ class FollowManagerNode(Node):
         goal = None
         if dist > fd + self.p("close_margin") or (moving and dist > fd):
             out["mode"] = "to_last_seen" if lost else "following"
-            goal = self._drive_goal((hx, hy), (0.0, 0.0) if lost else (hvx, hvy), (rx, ry), fd)
+            goal = self._drive_goal(
+                (hx, hy), (0.0, 0.0) if lost else (hvx, hvy), (rx, ry), fd
+            )
         if goal is None:
             out["mode"] = "facing"
             goal = self._face_goal((hx, hy), robot)
@@ -295,8 +357,15 @@ class FollowManagerNode(Node):
         return out
 
     def _drive_goal(self, host, vel, robot, fd):
-        return drive_goal(host, vel, robot, fd, self.p("lookahead"), self.p("min_distance"),
-                          self.p("goal_min_move"))
+        return drive_goal(
+            host,
+            vel,
+            robot,
+            fd,
+            self.p("lookahead"),
+            self.p("min_distance"),
+            self.p("goal_min_move"),
+        )
 
     def _face_goal(self, host, robot):
         rx, ry, ryaw = robot
@@ -316,8 +385,11 @@ class FollowManagerNode(Node):
         if self.last_goal is not None and self.nav_state in ("active", "pending"):
             moved = math.hypot(goal[0] - self.last_goal[0], goal[1] - self.last_goal[1])
             turned = abs(_wrap(goal[2] - self.last_goal[2]))
-            if goal[3] == self.last_goal[3] and moved < self.p("goal_min_move") and (
-                    goal[3] == "drive" or turned < self.p("goal_min_turn")):
+            if (
+                goal[3] == self.last_goal[3]
+                and moved < self.p("goal_min_move")
+                and (goal[3] == "drive" or turned < self.p("goal_min_turn"))
+            ):
                 return
         ps = self._pose(self.frame, goal)
         self.goal_pub.publish(ps)
@@ -327,7 +399,9 @@ class FollowManagerNode(Node):
         self.get_logger().info(
             f"goal ({goal[3]}): ({goal[0]:.2f}, {goal[1]:.2f}, {math.degrees(goal[2]):.0f} deg) "
             f"in {self.frame}, ({nav_pose.pose.position.x:.2f}, {nav_pose.pose.position.y:.2f}) "
-            f"in {nav_pose.header.frame_id}", throttle_duration_sec=2.0)
+            f"in {nav_pose.header.frame_id}",
+            throttle_duration_sec=2.0,
+        )
         fut = self.nav.send_goal_async(NavigateToPose.Goal(pose=nav_pose))
         fut.add_done_callback(self._goal_response)
         self.last_goal = goal
@@ -339,7 +413,9 @@ class FollowManagerNode(Node):
         ps.header.frame_id = frame
         ps.header.stamp = self.get_clock().now().to_msg()
         ps.pose.position.x, ps.pose.position.y = goal[0], goal[1]
-        ps.pose.orientation.z, ps.pose.orientation.w = math.sin(goal[2] / 2), math.cos(goal[2] / 2)
+        ps.pose.orientation.z, ps.pose.orientation.w = math.sin(goal[2] / 2), math.cos(
+            goal[2] / 2
+        )
         return ps
 
     def _to_planner_frame(self, ps):
@@ -355,9 +431,14 @@ class FollowManagerNode(Node):
         yaw = _yaw(t.rotation)
         c, s = math.cos(yaw), math.sin(yaw)
         x, y = ps.pose.position.x, ps.pose.position.y
-        return self._pose(target, (t.translation.x + c * x - s * y,
-                                   t.translation.y + s * x + c * y,
-                                   _yaw(ps.pose.orientation) + yaw))
+        return self._pose(
+            target,
+            (
+                t.translation.x + c * x - s * y,
+                t.translation.y + s * x + c * y,
+                _yaw(ps.pose.orientation) + yaw,
+            ),
+        )
 
     def _goal_response(self, fut):
         gh = fut.result()

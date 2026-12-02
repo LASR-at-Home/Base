@@ -2,6 +2,7 @@
 Minimal stand-in for the FollowPerson state machine (sim testing of the follow pipeline):
 lock the host -> start following -> stop when the host is stationary.
 """
+
 import json
 import time
 
@@ -55,7 +56,9 @@ class FollowDriver(Node):
                 self.get_logger().info(f"EVENT host {s['status']}")
                 last = s["status"]
             if s["stationary"]:
-                self.get_logger().info(f"EVENT host stationary ({s['still_for']:.1f}s, travelled {s['travelled']:.1f}m): ARRIVED")
+                self.get_logger().info(
+                    f"EVENT host stationary ({s['still_for']:.1f}s, travelled {s['travelled']:.1f}m): ARRIVED"
+                )
                 self.call(self.stop)
                 break
         while rclpy.ok():

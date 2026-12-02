@@ -97,7 +97,9 @@ def torso_histogram(bgr: np.ndarray, xywh, xyseg) -> np.ndarray:
         grey_mask = cv2.bitwise_and(cv2.bitwise_not(sat_ok), mask)
     else:
         colour_mask, grey_mask = sat_ok, cv2.bitwise_not(sat_ok)
-    hs = cv2.calcHist([hsv], [0, 1], colour_mask, [H_BINS, S_BINS], [0, 180, 40, 256]).flatten()
+    hs = cv2.calcHist(
+        [hsv], [0, 1], colour_mask, [H_BINS, S_BINS], [0, 180, 40, 256]
+    ).flatten()
     v = cv2.calcHist([hsv], [2], grey_mask, [4], [0, 256]).flatten()
     hist = np.concatenate([hs, v]).astype(np.float64)
     total = hist.sum()
@@ -133,7 +135,9 @@ class PersonTrackerNode(Node):
         d("max_detection_rate", 15.0)
         d("lock_max_range", 3.0)
         d("start_enabled", False)
-        d("surface_offset", 0.12)  # m: mask points lie on the body surface, push to centre
+        d(
+            "surface_offset", 0.12
+        )  # m: mask points lie on the body surface, push to centre
         d("stationary_time", 4.0)
         # s between an image being captured and its stamp (real drivers stamp on arrival).
         # Detections are placed with the robot/head pose at stamp - camera_latency; a
@@ -146,8 +150,12 @@ class PersonTrackerNode(Node):
         self.robot_frame = p("robot_frame")
 
         self.tracker = MultiTracker(TrackerParams())
-        self.host = HostTracker(self.tracker, HostParams(
-            lock_max_range=p("lock_max_range"), stationary_time=p("stationary_time")))
+        self.host = HostTracker(
+            self.tracker,
+            HostParams(
+                lock_max_range=p("lock_max_range"), stationary_time=p("stationary_time")
+            ),
+        )
         self.enabled = p("start_enabled")
         self.lock = threading.RLock()
         self.bridge = CvBridge()
@@ -156,32 +164,62 @@ class PersonTrackerNode(Node):
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
 
         # ---- camera input ----
-        qos = QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT,
-                         history=HistoryPolicy.KEEP_LAST)
+        qos = QoSProfile(
+            depth=5,
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            history=HistoryPolicy.KEEP_LAST,
+        )
         self.cam_group = MutuallyExclusiveCallbackGroup()
-        rgb = message_filters.Subscriber(self, Image, p("image_topic"), qos_profile=qos,
-                                         callback_group=self.cam_group)
-        depth = message_filters.Subscriber(self, Image, p("depth_topic"), qos_profile=qos,
-                                           callback_group=self.cam_group)
+        rgb = message_filters.Subscriber(
+            self,
+            Image,
+            p("image_topic"),
+            qos_profile=qos,
+            callback_group=self.cam_group,
+        )
+        depth = message_filters.Subscriber(
+            self,
+            Image,
+            p("depth_topic"),
+            qos_profile=qos,
+            callback_group=self.cam_group,
+        )
         self.sync = message_filters.ApproximateTimeSynchronizer([rgb, depth], 5, 0.05)
         self.sync.registerCallback(self._frames_cb)
         self.camera_info = None
-        self.create_subscription(CameraInfo, p("camera_info_topic"), self._info_cb, qos,
-                                 callback_group=self.cam_group)
+        self.create_subscription(
+            CameraInfo,
+            p("camera_info_topic"),
+            self._info_cb,
+            qos,
+            callback_group=self.cam_group,
+        )
         self.latest = None  # (rgb, depth)
         self.latest_seq = 0
         self.sent_seq = 0
 
         # ---- detector ----
         self.client_group = ReentrantCallbackGroup()
-        self.yolo = self.create_client(YoloDetection3D, p("yolo_service"),
-                                       callback_group=self.client_group)
+        self.yolo = self.create_client(
+            YoloDetection3D, p("yolo_service"), callback_group=self.client_group
+        )
         self.in_flight = False
         self.det_times = []  # for rate/latency diagnostics
-        self.diag = {"frames": 0, "empty": 0, "raw": 0, "nan": 0, "z": 0, "range": 0, "kept": 0}
+        self.diag = {
+            "frames": 0,
+            "empty": 0,
+            "raw": 0,
+            "nan": 0,
+            "z": 0,
+            "range": 0,
+            "kept": 0,
+        }
         self.latencies = []
-        self.create_timer(1.0 / p("max_detection_rate"), self._request_detection,
-                          callback_group=self.client_group)
+        self.create_timer(
+            1.0 / p("max_detection_rate"),
+            self._request_detection,
+            callback_group=self.client_group,
+        )
 
         # ---- outputs ----
         self.pose_pub = self.create_publisher(PoseStamped, "~/host_pose", 10)
@@ -194,19 +232,35 @@ class PersonTrackerNode(Node):
 
         # ---- head ----
         self.head_enabled = p("head_tracking")
-        self.head_client = ActionClient(self, PointHead, "/head_controller/point_head_action",
-                                        callback_group=self.client_group)
+        self.head_client = ActionClient(
+            self,
+            PointHead,
+            "/head_controller/point_head_action",
+            callback_group=self.client_group,
+        )
         self.last_head_target = None
         self.last_head_time = 0.0
-        self.create_timer(1.0 / p("head_rate"), self._head, callback_group=self.out_group)
+        self.create_timer(
+            1.0 / p("head_rate"), self._head, callback_group=self.out_group
+        )
 
         # ---- services ----
         srv_group = MutuallyExclusiveCallbackGroup()
-        self.create_service(Trigger, "~/lock_host", self._lock_srv, callback_group=srv_group)
-        self.create_service(Trigger, "~/release_host", self._release_srv, callback_group=srv_group)
-        self.create_service(Trigger, "~/new_leg", self._new_leg_srv, callback_group=srv_group)
-        self.create_service(SetBool, "~/head_tracking", self._head_srv, callback_group=srv_group)
-        self.create_service(SetBool, "~/enable", self._enable_srv, callback_group=srv_group)
+        self.create_service(
+            Trigger, "~/lock_host", self._lock_srv, callback_group=srv_group
+        )
+        self.create_service(
+            Trigger, "~/release_host", self._release_srv, callback_group=srv_group
+        )
+        self.create_service(
+            Trigger, "~/new_leg", self._new_leg_srv, callback_group=srv_group
+        )
+        self.create_service(
+            SetBool, "~/head_tracking", self._head_srv, callback_group=srv_group
+        )
+        self.create_service(
+            SetBool, "~/enable", self._enable_srv, callback_group=srv_group
+        )
 
         self.get_logger().info("person_tracker ready")
 
@@ -220,12 +274,19 @@ class PersonTrackerNode(Node):
         self.latest_seq += 1
 
     def _request_detection(self):
-        if not self.enabled or self.in_flight or self.latest is None or self.camera_info is None:
+        if (
+            not self.enabled
+            or self.in_flight
+            or self.latest is None
+            or self.camera_info is None
+        ):
             return
         if self.latest_seq == self.sent_seq:
             return
         if not self.yolo.service_is_ready():
-            self.get_logger().warn("waiting for YOLO service", throttle_duration_sec=5.0)
+            self.get_logger().warn(
+                "waiting for YOLO service", throttle_duration_sec=5.0
+            )
             return
         rgb, depth = self.latest
         self.sent_seq = self.latest_seq
@@ -233,10 +294,13 @@ class PersonTrackerNode(Node):
         if latency != 0.0:
             rgb, depth = self._restamp(rgb, -latency), self._restamp(depth, -latency)
         req = YoloDetection3D.Request(
-            image_raw=rgb, depth_image=depth, depth_camera_info=self.camera_info,
+            image_raw=rgb,
+            depth_image=depth,
+            depth_camera_info=self.camera_info,
             model=self.get_parameter("model").value,
             confidence=float(self.get_parameter("confidence").value),
-            filter=["person"], target_frame=self.fixed_frame,
+            filter=["person"],
+            target_frame=self.fixed_frame,
         )
         self.in_flight = True
         sent = time.monotonic()
@@ -247,8 +311,9 @@ class PersonTrackerNode(Node):
     def _restamp(msg, offset):
         out = copy.copy(msg)  # shallow: the pixel data is shared
         out.header = copy.copy(msg.header)
-        t = (rclpy.time.Time.from_msg(msg.header.stamp)
-             + Duration(nanoseconds=int(offset * 1e9)))
+        t = rclpy.time.Time.from_msg(msg.header.stamp) + Duration(
+            nanoseconds=int(offset * 1e9)
+        )
         out.header.stamp = t.to_msg()
         return out
 
@@ -280,10 +345,16 @@ class PersonTrackerNode(Node):
             if not all(math.isfinite(v) for v in (pt.x, pt.y, pt.z)):
                 self.diag["nan"] += 1
                 continue
-            if not (self.get_parameter("min_centroid_z").value <= pt.z
-                    <= self.get_parameter("max_centroid_z").value):
+            if not (
+                self.get_parameter("min_centroid_z").value
+                <= pt.z
+                <= self.get_parameter("max_centroid_z").value
+            ):
                 self.diag["z"] += 1
-                self.get_logger().info(f"rejected detection: centroid z {pt.z:.2f}", throttle_duration_sec=1.0)
+                self.get_logger().info(
+                    f"rejected detection: centroid z {pt.z:.2f}",
+                    throttle_duration_sec=1.0,
+                )
                 continue
             rng = 2.0
             px, py = pt.x, pt.y
@@ -299,36 +370,59 @@ class PersonTrackerNode(Node):
             look = None
             if bgr is not None and len(obj.xywh) == 4:
                 look = torso_histogram(bgr, obj.xywh, obj.xyseg)
-            dets.append(Detection(
-                x=px, y=py, stamp=stamp, confidence=obj.confidence,
-                appearance=look, sigma=0.1 + 0.05 * rng,
-            ))
+            dets.append(
+                Detection(
+                    x=px,
+                    y=py,
+                    stamp=stamp,
+                    confidence=obj.confidence,
+                    appearance=look,
+                    sigma=0.1 + 0.05 * rng,
+                )
+            )
         self.diag["kept"] += len(dets)
         with self.lock:
             matches = self.tracker.step(dets, stamp)
             host_id = self.host.host_id
-            if host_id is not None and dets and not any(tr.id == host_id for tr, _ in matches):
+            if (
+                host_id is not None
+                and dets
+                and not any(tr.id == host_id for tr, _ in matches)
+            ):
                 host = self.tracker.get(host_id)
                 if host is not None:
                     self.get_logger().info(
                         f"host track {host_id} at ({host.position[0]:.2f}, {host.position[1]:.2f}) "
                         f"std {host.position_std():.2f} not matched; detections "
-                        + ", ".join(f"({d.x:.2f}, {d.y:.2f}) sim {appearance_similarity(host.appearance, d.appearance):.2f}"
-                                    for d in dets)
-                        + "; other tracks " + (", ".join(
-                            f"{tr.id} ({tr.position[0]:.2f}, {tr.position[1]:.2f}) hits {tr.hits}"
-                            for tr in self.tracker.tracks if tr.id != host_id) or "none"),
-                        throttle_duration_sec=0.5)
+                        + ", ".join(
+                            f"({d.x:.2f}, {d.y:.2f}) sim {appearance_similarity(host.appearance, d.appearance):.2f}"
+                            for d in dets
+                        )
+                        + "; other tracks "
+                        + (
+                            ", ".join(
+                                f"{tr.id} ({tr.position[0]:.2f}, {tr.position[1]:.2f}) hits {tr.hits}"
+                                for tr in self.tracker.tracks
+                                if tr.id != host_id
+                            )
+                            or "none"
+                        ),
+                        throttle_duration_sec=0.5,
+                    )
 
     def _robot_pose(self, at=None):
         try:
             t = self.tf_buffer.lookup_transform(
-                self.fixed_frame, self.robot_frame, at or rclpy.time.Time(),
-                timeout=Duration(seconds=0.1)).transform
+                self.fixed_frame,
+                self.robot_frame,
+                at or rclpy.time.Time(),
+                timeout=Duration(seconds=0.1),
+            ).transform
         except Exception:
             try:
                 t = self.tf_buffer.lookup_transform(
-                    self.fixed_frame, self.robot_frame, rclpy.time.Time()).transform
+                    self.fixed_frame, self.robot_frame, rclpy.time.Time()
+                ).transform
             except Exception:
                 return None
         return t.translation.x, t.translation.y, _yaw(t.rotation)
@@ -347,7 +441,10 @@ class PersonTrackerNode(Node):
             tracks = []
             for tr in self.tracker.tracks:
                 dt = max(0.0, min(now - tr.stamp, 1.0))
-                pos = (tr.position[0] + tr.velocity[0] * dt, tr.position[1] + tr.velocity[1] * dt)
+                pos = (
+                    tr.position[0] + tr.velocity[0] * dt,
+                    tr.position[1] + tr.velocity[1] * dt,
+                )
                 tracks.append((tr.id, pos, tr.velocity, tr.state))
                 if tr.id == est.track_id:
                     est.position = pos
@@ -357,10 +454,13 @@ class PersonTrackerNode(Node):
             "track_id": est.track_id,
             "x": est.position[0] if est.position else None,
             "y": est.position[1] if est.position else None,
-            "vx": est.velocity[0], "vy": est.velocity[1],
+            "vx": est.velocity[0],
+            "vy": est.velocity[1],
             "speed": math.hypot(*est.velocity),
             "std": est.position_std,
-            "last_seen_age": (now - est.last_seen) if est.last_seen is not None else None,
+            "last_seen_age": (
+                (now - est.last_seen) if est.last_seen is not None else None
+            ),
             "stationary": est.stationary,
             "still_for": est.still_for,
             "travelled": est.travelled,
@@ -376,7 +476,9 @@ class PersonTrackerNode(Node):
             ps.header.stamp = stamp
             ps.pose.position.x, ps.pose.position.y = est.position
             yaw = math.atan2(est.velocity[1], est.velocity[0])
-            ps.pose.orientation.z, ps.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+            ps.pose.orientation.z, ps.pose.orientation.w = math.sin(yaw / 2), math.cos(
+                yaw / 2
+            )
             self.pose_pub.publish(ps)
             pt = PointStamped()
             pt.header = ps.header
@@ -395,19 +497,31 @@ class PersonTrackerNode(Node):
             m.header.frame_id = self.fixed_frame
             m.header.stamp = stamp
             m.ns, m.id, m.type = "tracks", i, Marker.CYLINDER
-            m.pose.position.x, m.pose.position.y, m.pose.position.z = pos[0], pos[1], 0.9
+            m.pose.position.x, m.pose.position.y, m.pose.position.z = (
+                pos[0],
+                pos[1],
+                0.9,
+            )
             m.pose.orientation.w = 1.0
             m.scale.x = m.scale.y = 0.45
             m.scale.z = 1.8
-            m.color = ColorRGBA(r=0.1, g=0.9, b=0.1, a=0.6) if is_host else (
-                ColorRGBA(r=0.2, g=0.4, b=1.0, a=0.4) if st == TrackState.CONFIRMED
-                else ColorRGBA(r=0.6, g=0.6, b=0.6, a=0.3))
+            m.color = (
+                ColorRGBA(r=0.1, g=0.9, b=0.1, a=0.6)
+                if is_host
+                else (
+                    ColorRGBA(r=0.2, g=0.4, b=1.0, a=0.4)
+                    if st == TrackState.CONFIRMED
+                    else ColorRGBA(r=0.6, g=0.6, b=0.6, a=0.3)
+                )
+            )
             arr.markers.append(m)
             a = Marker()
             a.header = m.header
             a.ns, a.id, a.type = "velocity", i, Marker.ARROW
-            a.points = [Point(x=pos[0], y=pos[1], z=1.9),
-                        Point(x=pos[0] + vel[0], y=pos[1] + vel[1], z=1.9)]
+            a.points = [
+                Point(x=pos[0], y=pos[1], z=1.9),
+                Point(x=pos[0] + vel[0], y=pos[1] + vel[1], z=1.9),
+            ]
             a.scale.x, a.scale.y, a.scale.z = 0.05, 0.1, 0.1
             a.color = m.color
             a.color.a = 1.0
@@ -417,7 +531,11 @@ class PersonTrackerNode(Node):
             m.header.frame_id = self.fixed_frame
             m.header.stamp = stamp
             m.ns, m.id, m.type = "lost", 0, Marker.SPHERE
-            m.pose.position.x, m.pose.position.y, m.pose.position.z = est.position[0], est.position[1], 0.9
+            m.pose.position.x, m.pose.position.y, m.pose.position.z = (
+                est.position[0],
+                est.position[1],
+                0.9,
+            )
             m.pose.orientation.w = 1.0
             m.scale.x = m.scale.y = m.scale.z = 0.4
             m.color = ColorRGBA(r=1.0, g=0.2, b=0.1, a=0.8)
@@ -458,14 +576,23 @@ class PersonTrackerNode(Node):
         bearing = math.atan2(ty - robot[1], tx - robot[0])
         now = time.monotonic()
         if self.last_head_target is not None:
-            db = abs(math.atan2(math.sin(bearing - self.last_head_target),
-                                math.cos(bearing - self.last_head_target)))
-            if db < math.radians(self.get_parameter("head_deadband_deg").value) and now - self.last_head_time < 2.0:
+            db = abs(
+                math.atan2(
+                    math.sin(bearing - self.last_head_target),
+                    math.cos(bearing - self.last_head_target),
+                )
+            )
+            if (
+                db < math.radians(self.get_parameter("head_deadband_deg").value)
+                and now - self.last_head_time < 2.0
+            ):
                 return
         if not self.head_client.server_is_ready():
             self.get_logger().warn(
                 "/head_controller/point_head_action not available: the head is not "
-                "following the host", throttle_duration_sec=10.0)
+                "following the host",
+                throttle_duration_sec=10.0,
+            )
             return
         goal = PointHead.Goal()
         goal.target = PointStamped()
@@ -494,7 +621,9 @@ class PersonTrackerNode(Node):
         with self.lock:
             ok = self.host.try_lock(robot)
             res.success = ok
-            res.message = f"locked track {self.host.host_id}" if ok else "nobody in front"
+            res.message = (
+                f"locked track {self.host.host_id}" if ok else "nobody in front"
+            )
         self.get_logger().info(f"lock_host: {res.message}")
         return res
 
@@ -517,7 +646,10 @@ class PersonTrackerNode(Node):
                 self.tracker.tracks = []
             self.enabled = req.data
         self.last_head_target = None
-        res.success, res.message = True, f"tracker {'enabled' if req.data else 'disabled'}"
+        res.success, res.message = (
+            True,
+            f"tracker {'enabled' if req.data else 'disabled'}",
+        )
         self.get_logger().info(res.message)
         return res
 

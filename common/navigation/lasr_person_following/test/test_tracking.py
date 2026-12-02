@@ -42,8 +42,11 @@ def make(seed=0):
 
 def det(rng, xy, t, look, noise=0.1):
     return Detection(
-        x=xy[0] + rng.normal(0, noise), y=xy[1] + rng.normal(0, noise), stamp=t,
-        appearance=look, sigma=0.15,
+        x=xy[0] + rng.normal(0, noise),
+        y=xy[1] + rng.normal(0, noise),
+        stamp=t,
+        appearance=look,
+        sigma=0.15,
     )
 
 
@@ -81,7 +84,10 @@ def test_lock_picks_person_in_front_not_behind():
     rng, tracker, host = make()
     t = 0.0
     for _ in range(5):
-        tracker.step([det(rng, (1.5, 0.2), t, HOST_LOOK), det(rng, (-1.0, 0.0), t, OTHER_LOOK)], t)
+        tracker.step(
+            [det(rng, (1.5, 0.2), t, HOST_LOOK), det(rng, (-1.0, 0.0), t, OTHER_LOOK)],
+            t,
+        )
         t += DT
     assert host.try_lock((0.0, 0.0, 0.0))
     est = host.update(t)
@@ -130,7 +136,10 @@ def test_crossing_distractor_no_id_switch():
             dets.append(det(rng, hp, t, HOST_LOOK))
         tracker.step(dets, t)
         est = host.update(t)
-        if est.position is not None and math.hypot(est.position[0] - hp[0], est.position[1] - hp[1]) < 0.6:
+        if (
+            est.position is not None
+            and math.hypot(est.position[0] - hp[0], est.position[1] - hp[1]) < 0.6
+        ):
             on_host += 1
         t += DT
     assert on_host / n > 0.9
@@ -167,7 +176,10 @@ def test_reidentify_host_after_loss():
     assert host.update(t).status == HostStatus.LOST
     # host comes back 1.5 m to the side, a stranger appears too
     for _ in range(10):
-        tracker.step([det(rng, (2.0, 1.5), t, HOST_LOOK), det(rng, (2.0, -1.0), t, OTHER_LOOK)], t)
+        tracker.step(
+            [det(rng, (2.0, 1.5), t, HOST_LOOK), det(rng, (2.0, -1.0), t, OTHER_LOOK)],
+            t,
+        )
         est = host.update(t)
         t += DT
     assert est.status == HostStatus.TRACKING
@@ -225,7 +237,9 @@ def test_identical_bystander_seen_with_host_is_never_reidentified():
     t = lock_on(tracker, host, rng)
     twin = (3.0, 3.0)
     for _ in range(30):  # host and twin both visible
-        tracker.step([det(rng, (1.5, 0.0), t, HOST_LOOK), det(rng, twin, t, HOST_LOOK)], t)
+        tracker.step(
+            [det(rng, (1.5, 0.0), t, HOST_LOOK), det(rng, twin, t, HOST_LOOK)], t
+        )
         host.update(t)
         t += DT
     for _ in range(60):  # host gone for 6 s, twin still visible
@@ -262,7 +276,10 @@ def test_reidentify_host_who_walked_on_past_the_robot():
     t = lock_on(tracker, host, rng)
     t0 = t
     for _ in range(30):  # walking at 0.8 m/s along -x (towards and past the robot)
-        tracker.step([det(rng, walk((1.5, 0.5), (-0.8, 0.0), t - t0), t, HOST_LOOK, noise=0.03)], t)
+        tracker.step(
+            [det(rng, walk((1.5, 0.5), (-0.8, 0.0), t - t0), t, HOST_LOOK, noise=0.03)],
+            t,
+        )
         host.update(t)
         t += DT
     for _ in range(40):  # out of view for 4 s
@@ -270,7 +287,10 @@ def test_reidentify_host_who_walked_on_past_the_robot():
         host.update(t)
         t += DT
     for _ in range(10):  # seen again further along
-        tracker.step([det(rng, walk((1.5, 0.5), (-0.8, 0.0), t - t0), t, HOST_LOOK, noise=0.03)], t)
+        tracker.step(
+            [det(rng, walk((1.5, 0.5), (-0.8, 0.0), t - t0), t, HOST_LOOK, noise=0.03)],
+            t,
+        )
         est = host.update(t)
         t += DT
     assert est.status == HostStatus.TRACKING
@@ -294,8 +314,19 @@ def test_weak_or_far_lookalikes_are_not_taken_after_a_loss():
     static_twin = (4.0, 3.0)
     t0 = t
     for _ in range(15):  # twin standing still; host walking away 4 m off
-        tracker.step([det(rng, static_twin, t, HOST_LOOK, noise=0.03),
-                      det(rng, walk((5.0, -1.0), (0.6, 0.0), t - t0), t, seen_from_front, noise=0.03)], t)
+        tracker.step(
+            [
+                det(rng, static_twin, t, HOST_LOOK, noise=0.03),
+                det(
+                    rng,
+                    walk((5.0, -1.0), (0.6, 0.0), t - t0),
+                    t,
+                    seen_from_front,
+                    noise=0.03,
+                ),
+            ],
+            t,
+        )
         est = host.update(t)
         t += DT
     assert est.status == HostStatus.LOST
@@ -336,7 +367,9 @@ def test_stationary_survives_detection_gaps():
     stop = walk((1.5, 0.0), (0.6, 0.0), t - t0)
     first = None
     for i in range(100):  # standing; seen in only 1 of every 10 frames (1 s gaps)
-        tracker.step([det(rng, stop, t, HOST_LOOK, noise=0.03)] if i % 10 == 0 else [], t)
+        tracker.step(
+            [det(rng, stop, t, HOST_LOOK, noise=0.03)] if i % 10 == 0 else [], t
+        )
         est = host.update(t)
         if est.stationary and first is None:
             first = i * DT
@@ -363,7 +396,8 @@ def test_lookalike_seen_far_away_while_host_unseen_is_never_reidentified():
 
 def test_sudden_appearance_change_on_the_spot_keeps_host_track():
     """The host's appearance changes abruptly (e.g. the torso moved the camera and the
-    crop now lands elsewhere) while they stand where predicted: same track, still host."""
+    crop now lands elsewhere) while they stand where predicted: same track, still host.
+    """
     rng, tracker, host = make()
     t = lock_on(tracker, host, rng)
     for _ in range(30):

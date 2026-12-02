@@ -90,13 +90,21 @@ class FollowInterface:
         with self._lock:
             return None if self.follow is None else dict(self.follow)
 
-    def call(self, name: str, data: Optional[bool] = None, timeout: float = 3.0, attempts: int = 3):
+    def call(
+        self,
+        name: str,
+        data: Optional[bool] = None,
+        timeout: float = 3.0,
+        attempts: int = 3,
+    ):
         """Calls a Trigger/SetBool service; returns the response or None.
 
         Retried: right after a server appears, DDS can drop the first response."""
         cli = self.clients[name]
         if not cli.wait_for_service(timeout_sec=10.0):
-            yasmin.YASMIN_LOG_ERROR(f"FollowPerson: service {cli.srv_name} not available")
+            yasmin.YASMIN_LOG_ERROR(
+                f"FollowPerson: service {cli.srv_name} not available"
+            )
             return None
         for attempt in range(attempts):
             req = SetBool.Request(data=data) if data is not None else Trigger.Request()
@@ -107,7 +115,9 @@ class FollowInterface:
             if fut.done():
                 return fut.result()
             cli.remove_pending_request(fut)
-            yasmin.YASMIN_LOG_WARN(f"FollowPerson: no response from {cli.srv_name}, retrying")
+            yasmin.YASMIN_LOG_WARN(
+                f"FollowPerson: no response from {cli.srv_name}, retrying"
+            )
         return None
 
 
@@ -126,7 +136,9 @@ class CallService(State):
             res = api.call(name, data)
             ok = res is not None and res.success
             if not ok:
-                yasmin.YASMIN_LOG_WARN(f"FollowPerson: {name} failed: {getattr(res, 'message', 'no response')}")
+                yasmin.YASMIN_LOG_WARN(
+                    f"FollowPerson: {name} failed: {getattr(res, 'message', 'no response')}"
+                )
                 if self.required:
                     return "failed"
         return "succeeded"
@@ -177,7 +189,9 @@ class MonitorFollow(State):
             if host is None:
                 no_data_since = no_data_since or time.monotonic()
                 if time.monotonic() - no_data_since > 5.0:
-                    yasmin.YASMIN_LOG_ERROR("FollowPerson: person_tracker is not publishing")
+                    yasmin.YASMIN_LOG_ERROR(
+                        "FollowPerson: person_tracker is not publishing"
+                    )
                     return "failed"
                 continue
             no_data_since = None
@@ -189,12 +203,21 @@ class MonitorFollow(State):
             if host["status"] == "no_host":
                 return "lost"
             # a standing host's prediction is reliable: briefly unseen still counts
-            if host["status"] == "coasting" and (host.get("last_seen_age") or 99.0) > 3.0:
+            if (
+                host["status"] == "coasting"
+                and (host.get("last_seen_age") or 99.0) > 3.0
+            ):
                 continue
-            if host["travelled"] < self.min_travel or host["still_for"] < self.stationary_time:
+            if (
+                host["travelled"] < self.min_travel
+                or host["still_for"] < self.stationary_time
+            ):
                 continue
             follow = api.follow_state() or {}
-            if follow.get("settled") or host["still_for"] >= self.stationary_time + self.settle_timeout:
+            if (
+                follow.get("settled")
+                or host["still_for"] >= self.stationary_time + self.settle_timeout
+            ):
                 yasmin.YASMIN_LOG_INFO(
                     f"FollowPerson: host stationary for {host['still_for']:.1f}s after "
                     f"{host['travelled']:.1f}m, robot {follow.get('distance')}m away"
@@ -257,9 +280,16 @@ class FollowPerson(StateMachine):
         self._lost_attempts = 0
         self._ask_attempts = 0
         self._wait_attempts = 0
-        any_outcome = lambda nxt: {"succeeded": nxt, "aborted": nxt, "canceled": nxt}  # noqa: E731
+        any_outcome = lambda nxt: {
+            "succeeded": nxt,
+            "aborted": nxt,
+            "canceled": nxt,
+        }  # noqa: E731
         # the torso/head motions are cosmetic here: never hang on one
-        any_motion_outcome = lambda nxt: {**any_outcome(nxt), "timeout": nxt}  # noqa: E731
+        any_motion_outcome = lambda nxt: {
+            **any_outcome(nxt),
+            "timeout": nxt,
+        }  # noqa: E731
 
         self.add_state(
             "INIT",
@@ -268,8 +298,15 @@ class FollowPerson(StateMachine):
         )
         self.add_state(
             "SETUP",
-            CallService([("stop", None), ("enable", True), ("release_host", None),
-                         ("head_tracking", True)], required=True),
+            CallService(
+                [
+                    ("stop", None),
+                    ("enable", True),
+                    ("release_host", None),
+                    ("head_tracking", True),
+                ],
+                required=True,
+            ),
             transitions={"succeeded": "PRE_NAV", "failed": "failed"},
         )
         # Torso down / head centred for driving BEFORE locking the host: moving the camera
@@ -277,8 +314,11 @@ class FollowPerson(StateMachine):
         # and look different just as the robot starts driving, and the tracker loses them.
         # Nothing but head tracking moves the camera from the lock on. (No head tracking
         # fight: the head only follows a locked host.)
-        self.add_state("PRE_NAV", PlayMotion("pre_navigation", timeout=15.0),
-                       transitions=any_motion_outcome("WAIT_FOR_HOST"))
+        self.add_state(
+            "PRE_NAV",
+            PlayMotion("pre_navigation", timeout=15.0),
+            transitions=any_motion_outcome("WAIT_FOR_HOST"),
+        )
         self.add_state(
             "WAIT_FOR_HOST",
             WaitForHost(timeout=15.0),
@@ -286,7 +326,9 @@ class FollowPerson(StateMachine):
         )
         self.add_state(
             "WAIT_COUNTER",
-            yasmin.CbState(outcomes=["retry", "give_up"], callback=self._count_wait_attempt),
+            yasmin.CbState(
+                outcomes=["retry", "give_up"], callback=self._count_wait_attempt
+            ),
             transitions={"retry": "SAY_STAND_IN_FRONT", "give_up": "FINISH_FAILED"},
         )
         self.add_state(
@@ -296,7 +338,9 @@ class FollowPerson(StateMachine):
         )
         self.add_state(
             "SAY_FOLLOW",
-            Say(text="I will follow you now. Please walk to the destination, and stop when we get there."),
+            Say(
+                text="I will follow you now. Please walk to the destination, and stop when we get there."
+            ),
             transitions=any_outcome("START"),
         )
         self.add_state(
@@ -307,7 +351,11 @@ class FollowPerson(StateMachine):
         self.add_state(
             "MONITOR",
             MonitorFollow(stationary_time=stationary_time),
-            transitions={"arrived": "STOP_AT_HOST", "lost": "RECOVER", "failed": "FINISH_FAILED"},
+            transitions={
+                "arrived": "STOP_AT_HOST",
+                "lost": "RECOVER",
+                "failed": "FINISH_FAILED",
+            },
         )
 
         # ---- host lost ----
@@ -323,7 +371,9 @@ class FollowPerson(StateMachine):
         )
         self.add_state(
             "LOST_COUNTER",
-            yasmin.CbState(outcomes=["retry", "give_up"], callback=self._count_lost_attempt),
+            yasmin.CbState(
+                outcomes=["retry", "give_up"], callback=self._count_lost_attempt
+            ),
             transitions={"retry": "SAY_LOST", "give_up": "FINISH_FAILED"},
         )
         self.add_state(
@@ -345,8 +395,15 @@ class FollowPerson(StateMachine):
         )
         self.add_state(
             "PROCESS_RESPONSE",
-            yasmin.CbState(outcomes=["yes", "unknown", "no"], callback=self.parse_arrival_confirmation),
-            transitions={"yes": "FINISH_SUCCEEDED", "unknown": "FEEDBACK_RESPONSE", "no": "NEW_LEG"},
+            yasmin.CbState(
+                outcomes=["yes", "unknown", "no"],
+                callback=self.parse_arrival_confirmation,
+            ),
+            transitions={
+                "yes": "FINISH_SUCCEEDED",
+                "unknown": "FEEDBACK_RESPONSE",
+                "no": "NEW_LEG",
+            },
         )
         self.add_state(
             "FEEDBACK_RESPONSE",
@@ -355,7 +412,9 @@ class FollowPerson(StateMachine):
         )
         self.add_state(
             "ASK_RETRY",
-            yasmin.CbState(outcomes=["retry", "give_up"], callback=self._count_ask_attempt),
+            yasmin.CbState(
+                outcomes=["retry", "give_up"], callback=self._count_ask_attempt
+            ),
             # nobody answering: assume we arrived rather than hang
             transitions={"retry": "ASK_IF_ARRIVED", "give_up": "FINISH_SUCCEEDED"},
         )
@@ -372,8 +431,16 @@ class FollowPerson(StateMachine):
 
         # ---- clean up: stop driving, release the host, stop detecting ----
         cleanup = [("stop", None), ("release_host", None), ("enable", False)]
-        self.add_state("FINISH_SUCCEEDED", CallService(cleanup), transitions={"succeeded": "succeeded", "failed": "succeeded"})
-        self.add_state("FINISH_FAILED", CallService(cleanup), transitions={"succeeded": "failed", "failed": "failed"})
+        self.add_state(
+            "FINISH_SUCCEEDED",
+            CallService(cleanup),
+            transitions={"succeeded": "succeeded", "failed": "succeeded"},
+        )
+        self.add_state(
+            "FINISH_FAILED",
+            CallService(cleanup),
+            transitions={"succeeded": "failed", "failed": "failed"},
+        )
 
     # ---- callbacks ----
 
@@ -386,7 +453,9 @@ class FollowPerson(StateMachine):
     def _count_wait_attempt(self, blackboard):
         self._wait_attempts += 1
         if self._wait_attempts >= self.max_wait_attempts:
-            yasmin.YASMIN_LOG_ERROR("FollowPerson: nobody stood in front of me. Giving up.")
+            yasmin.YASMIN_LOG_ERROR(
+                "FollowPerson: nobody stood in front of me. Giving up."
+            )
             return "give_up"
         return "retry"
 
@@ -394,14 +463,18 @@ class FollowPerson(StateMachine):
         self._lost_attempts += 1
         self._wait_attempts = 0
         if self._lost_attempts >= self.max_lost_attempts:
-            yasmin.YASMIN_LOG_ERROR(f"FollowPerson: lost the host {self._lost_attempts} times. Giving up.")
+            yasmin.YASMIN_LOG_ERROR(
+                f"FollowPerson: lost the host {self._lost_attempts} times. Giving up."
+            )
             return "give_up"
         return "retry"
 
     def _count_ask_attempt(self, blackboard):
         self._ask_attempts += 1
         if self._ask_attempts >= self.max_ask_attempts:
-            yasmin.YASMIN_LOG_WARN("FollowPerson: no usable answer to the arrival question.")
+            yasmin.YASMIN_LOG_WARN(
+                "FollowPerson: no usable answer to the arrival question."
+            )
             return "give_up"
         return "retry"
 
