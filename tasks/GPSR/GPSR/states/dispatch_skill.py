@@ -577,13 +577,23 @@ class DispatchSkill(yasmin.State):
         # RViz proof of what was chosen: sphere + label on /gpsr/target
         try:
             if self._target_pub is None:
-                self._target_pub = self.node.create_publisher(MarkerArray, "/gpsr/target", 10)
-            sphere = Marker(header=point.header, ns="gpsr_target", id=0, type=Marker.SPHERE)
+                self._target_pub = self.node.create_publisher(
+                    MarkerArray, "/gpsr/target", 10
+                )
+            sphere = Marker(
+                header=point.header, ns="gpsr_target", id=0, type=Marker.SPHERE
+            )
             sphere.pose.position = point.point
             sphere.pose.orientation.w = 1.0
             sphere.scale.x = sphere.scale.y = sphere.scale.z = 0.15
             sphere.color.g, sphere.color.a = 1.0, 1.0
-            text = Marker(header=point.header, ns="gpsr_target", id=1, type=Marker.TEXT_VIEW_FACING, text=label)
+            text = Marker(
+                header=point.header,
+                ns="gpsr_target",
+                id=1,
+                type=Marker.TEXT_VIEW_FACING,
+                text=label,
+            )
             text.pose.position.x, text.pose.position.y = point.point.x, point.point.y
             text.pose.position.z = point.point.z + 0.25
             text.pose.orientation.w = 1.0
@@ -644,12 +654,18 @@ class DispatchSkill(yasmin.State):
             self.node.get_logger().error(f"DetectObjectsOpenVocab failed: {exc}")
             return None
         if outcome != "succeeded":
-            self.node.get_logger().error(f"DetectObjectsOpenVocab ended with '{outcome}'")
+            self.node.get_logger().error(
+                f"DetectObjectsOpenVocab ended with '{outcome}'"
+            )
             return None
         return list(self.task_bb["detections_3d"].detected_objects)
 
     def _search_objects(
-        self, target: str = "", first_match: bool = False, polygon=None, yolo: bool = False
+        self,
+        target: str = "",
+        first_match: bool = False,
+        polygon=None,
+        yolo: bool = False,
     ) -> Optional[list]:
         """Look centre, then down, detecting objects at each head pose.
 
@@ -669,7 +685,9 @@ class DispatchSkill(yasmin.State):
             if self._object_detector == "open_vocab" and not yolo:
                 detections = self._detect_open_vocab(target)
                 if detections is None:
-                    self.node.get_logger().warning("Open-vocab detection failed, using YOLO")
+                    self.node.get_logger().warning(
+                        "Open-vocab detection failed, using YOLO"
+                    )
             if detections is None:
                 detections = self._detect()
             if detections is None:
@@ -714,7 +732,9 @@ class DispatchSkill(yasmin.State):
         self._say(f"I am looking for the {spoken}.")
         matches = self._search_objects(target, first_match=True)
         if not matches and self._object_detector == "open_vocab":
-            self.node.get_logger().info(f"Open-vocab found no '{spoken}', retrying with YOLO")
+            self.node.get_logger().info(
+                f"Open-vocab found no '{spoken}', retrying with YOLO"
+            )
             matches = self._search_objects(target, first_match=True, yolo=True)
         if matches:
             best = max(matches, key=lambda d: d.confidence)
@@ -735,7 +755,9 @@ class DispatchSkill(yasmin.State):
 
         self._say(f"I am counting the {target or 'objects'}.")
         # Counting uses YOLO (Detect3D): it finds every instance, DINO often only one
-        matches = self._search_objects(target, polygon=self._location_polygon(location), yolo=True)
+        matches = self._search_objects(
+            target, polygon=self._location_polygon(location), yolo=True
+        )
         self._play_motion("look_centre")
         if matches is None:
             self._say("I could not count the objects.")

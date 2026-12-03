@@ -417,7 +417,11 @@ class DetectObjectsOpenVocab(yasmin.State):
                         bgr,
                         [(d.name, d.confidence, boxes[id(d)]) for d in detections],
                         # every raw box that did not end up in the result, in red
-                        [r for r in raw if r[2] not in {boxes[id(d)] for d in detections}],
+                        [
+                            r
+                            for r in raw
+                            if r[2] not in {boxes[id(d)] for d in detections}
+                        ],
                     ),
                     encoding="bgr8",
                 )

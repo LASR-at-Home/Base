@@ -95,7 +95,10 @@ def apply_simple_rules(steps: list, command: str = "") -> list:
         if skill == "find_person" and gesture:
             if not any(args.get(k) for k in ("name", "gesture", "pose", "clothes")):
                 args["gesture"] = gesture
-        if skill == "guide_person" and str(args.get("name", "")).lower() in OPERATOR_NAMES:
+        if (
+            skill == "guide_person"
+            and str(args.get("name", "")).lower() in OPERATOR_NAMES
+        ):
             args.pop("name", None)
         if (
             skill == "count_objects"

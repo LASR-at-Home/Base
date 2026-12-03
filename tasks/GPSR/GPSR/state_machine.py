@@ -217,7 +217,9 @@ class GPSR(yasmin.StateMachine):
                 "SAY_PLANNING": (
                     Say(text="Okay. Give me a moment, I am planning.")
                     if self.use_mic
-                    else Say(format_str="Command heard: {}. Give me a moment, I am planning.")
+                    else Say(
+                        format_str="Command heard: {}. Give me a moment, I am planning."
+                    )
                 ),
             },
             default_outcome="failed",
