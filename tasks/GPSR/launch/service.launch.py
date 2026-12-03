@@ -13,10 +13,10 @@ from launch.launch_description_sources import AnyLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
+from GPSR.world import vocabulary_prompt
+
 
 def generate_launch_description():
-    input_mode = LaunchConfiguration("input_mode")
-
     pkg_gpsr = get_package_share_directory("GPSR")
 
     params = os.path.join(pkg_gpsr, "config", "params.yaml")
@@ -24,14 +24,16 @@ def generate_launch_description():
     gpsr_service_node = Node(
         package="GPSR",
         executable="service",
-        name="gpsr_service",
+        name="gpsr",  # must match the top-level key in params.yaml
         output="screen",
         parameters=[params],
     )
     delayed_gpsr_service = TimerAction(
-        period=5.0, actions=[gpsr_service_node]  # Delay in seconds (adjust as needed)
+        period=5.0,  # Delay in seconds (adjust as needed)
+        actions=[gpsr_service_node],
     )
 
+    sim = DeclareLaunchArgument("sim", default_value="False")
     yolo_service = IncludeLaunchDescription(
         AnyLaunchDescriptionSource(
             os.path.join(
@@ -39,7 +41,22 @@ def generate_launch_description():
                 "launch",
                 "service_launch.xml",
             )
-        )
+        ),
+        launch_arguments={"sim": LaunchConfiguration("sim")}.items(),
+    )
+
+    open_vocab = Node(  # objects: find_object / count_objects / find_object_by_property
+        package="lasr_vision_open_vocabulary",
+        executable="open_vocabulary_node",
+        name="lasr_vision_open_vocabulary",
+        output="screen",
+        parameters=[
+            os.path.join(
+                get_package_share_directory("lasr_vision_open_vocabulary"),
+                "config",
+                "params.yaml",
+            )
+        ],
     )
 
     load_motions = IncludeLaunchDescription(
@@ -61,21 +78,31 @@ def generate_launch_description():
         output="screen",
         parameters=[
             {
-                "initial_prompt": "adel, Angel, axel, charlie, jane, jules, morgan, paris, robin, simone, white_shirt, grey_shirt, blue_shirt, black_shirt, hand_towel, rubiks_cube, pringles, seaweed, apple, peach, mangostane, lemon, yellow_bellpepper, red_bellpepper, instant_noodles, cornflakes, coke, red_bull, milk, soju, pepsi, dishwasher_tab, sponge, toothpaste, cup, spoon, plate, knife, fork, bowl, bedroom, kitchen, laundry, living room, instruction point, laundry table, washing machine, shelf, laundry trash bin, bed, bedside table, coat rack, tv stand, sofa, coffee table, cabinet, refrigerator, counter, sink, cooking table, dishwasher, kitchen trash bin, dinner table, entrance, exit"
-            }  # Update the initial prompt with the list of objects and locations
+                # people / objects / locations from config/*.yaml
+                "initial_prompt": vocabulary_prompt(),
+                "model": LaunchConfiguration("whisper_model"),
+                "mic_device": LaunchConfiguration("mic_device"),
+            }
         ],
     )
 
     return LaunchDescription(
         [
             DeclareLaunchArgument(
-                "input_mode",
-                default_value="mic",
-                description='Command input source: "keyboard" or "mic"',
+                "whisper_model",
+                default_value="small.en",
+                description="Whisper model: small.en (fast) or medium.en (more accurate, more GPU memory)",
             ),
+            DeclareLaunchArgument(
+                "mic_device",
+                default_value="default",
+                description="Microphone: index or part of its name (see list_microphones.py)",
+            ),
+            sim,
             whisper_server,
             load_motions,
             yolo_service,
+            open_vocab,
             ollama,
             delayed_gpsr_service,
         ]

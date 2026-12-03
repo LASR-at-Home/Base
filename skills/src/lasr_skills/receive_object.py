@@ -109,7 +109,7 @@ class ReceiveObject(StateMachine):
         )
         self.add_state(
             "CLOSE_GRIPPER",
-            PlayMotion(motion_name="close"),
+            PlayMotion(motion_name="close_gripper_pringle"),
             transitions={
                 "succeeded": "succeeded",
                 "aborted": "failed",

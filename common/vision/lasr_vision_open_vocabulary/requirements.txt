@@ -1,8 +1,8 @@
 torch
 torchvision
 ultralytics
-transformers
-Pillow
+transformers==4.45.2  # same as the working laptop; 5.x renamed box_threshold
+pillow==10.4.0  # >=9.1 for PIL.Image.Resampling (transformers); unpinned, the system 9.0 was used
 opencv-python
 numpy<2
 onnxruntime-gpu
