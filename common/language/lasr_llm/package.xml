@@ -3,7 +3,7 @@
 <package format="3">
   <name>lasr_llm</name>
   <version>0.0.0</version>
-  <description>The lasr_llm package</description>
+  <description>LLM services (via Ollama) for extracting names, drinks and interests from speech and classifying objects.</description>
   <maintainer email="yara.alkhelaiwi@kcl.ac.uk">Yara</maintainer>
   <license>TODO</license>
 
@@ -19,6 +19,7 @@
   <build_depend>ament_virtualenv</build_depend>
   <export>
     <build_type>ament_python</build_type>
+    <rosdoc2>rosdoc2.yaml</rosdoc2>
     <pip_requirements>requirements.txt</pip_requirements>
   </export>
 </package>

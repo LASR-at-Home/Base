@@ -43,18 +43,19 @@ ollama create gemma3-4b-8k -f <path>/Base/tasks/GPSR/external/Modelfile   # plan
 1. Start navigation with the map of the arena you are in (lab: `lasr_map`).
 2. Localise the robot in RViz (*2D Pose Estimate*). Every skill navigates by the poses in `locations.yaml`, so bad localisation breaks everything.
 
-### Parameters ([config/params.yaml](config/params.yaml))
+### Parameters (`config/params.yaml`)
 
 | Parameter | Lab value | Meaning |
 |---|---|---|
 | `simulation` | `false` | `false` = robot TTS, `true` = gtts on the PC speaker |
-| `input_mode` | `"keyboard"` | State machine only: `"keyboard"` or `"microphone"` (the service picks per call) |
+| `input_mode` | `"microphone"` | State machine only: `"keyboard"` or `"microphone"` (the service picks per call) |
 | `skip_entrance` | `true` | Full task only: `true` skips door detection and `entrance_point` and starts at the instruction point. **Set `false` in the arena.** |
 | `object_detector` | `"open_vocab"` | Object skills: `"open_vocab"` (Grounding DINO, finds non-COCO objects, prompted with `prompt` from `objects.yaml`) or `"yolo"`. Falls back to YOLO if open-vocab fails |
 | `open_vocab_vlm` | `false` | `true`: also check each open-vocab detection with the VLM (Ollama `qwen2.5vl:3b`, `ollama pull qwen2.5vl:3b`) |
-| `object_detection_confidence` | `0.5` | YOLO confidence (people, and objects with `object_detector: "yolo"`). Lower it if objects are missed |
+| `object_detection_confidence` | `0.7` | YOLO confidence (people, and objects with `object_detector: "yolo"`). Lower it if objects are missed |
+| `open_vocab_box_threshold` | `0.3` | Grounding DINO box confidence. Lower finds more instances of the same object (useful for counting) but more false positives |
 | `instruction_point` / `entrance_point` | | Poses used by the full task. `entrance_point` still has arena values |
-| `use_cloud`, `llm_*`, `cloud_*` | | Local Ollama vs cloud LLM |
+| `use_cloud`, `llm_*`, `cloud_*` | | Local Ollama vs cloud LLM. `llm_model` is `gemma3-4b-8k`, created from `external/Modelfile` (see Setup) |
 
 `input_mode` can be overridden per run without editing the file (see below).
 
@@ -69,15 +70,26 @@ Keep these two running for everything below.
 ollama serve
 ```
 
-**Terminal B**: YOLO, gesture service, VLM, Whisper, arm/head motions:
+**Terminal B**: YOLO, gesture service, VLM, open-vocabulary detector, `robot_ui`, microphone,
+Whisper, arm/head motions:
 ```bash
 ros2 launch GPSR GPSR.launch.py
 # optional: whisper_model:=medium.en   (more accurate, more GPU memory)
 ```
 
+| Launch argument | Default | Description |
+|---|---|---|
+| `whisper_model` | `small.en` | Whisper model; `medium.en` is more accurate but uses more GPU memory. |
+| `mic_device` | `default` | Microphone index or part of its name (see `ros2 run lasr_speech_recognition_whisper list_microphones`). |
+| `input_mode` | `mic` | Declared, but `GPSR.launch.py` does not start the state machine, so it has no effect; set `input_mode` in `params.yaml`. |
+| `sim` | `False` | Passed to the YOLO launch file, which does not use it. |
+
+The Whisper server is given an `initial_prompt` built from the people, objects and locations
+in `config/*.yaml`, which helps it recognise arena-specific words.
+
 ### 2.1 Dispatcher: test skills without the LLM
 
-Runs the named cases from [config/dispatch_tests.yaml](config/dispatch_tests.yaml) (one or more per skill, written for the lab object layout).
+Runs the named cases from `config/dispatch_tests.yaml` (one or more per skill, written for the lab object layout).
 
 *This only requires the GPSR to be launched.*
 
@@ -120,7 +132,7 @@ Start with `dispatch_plan: false` and check the planned steps in the log before 
 
 `input_mode` in `params.yaml` is not used by the service, only by the state machine (2.3).
 
-Alternatively, `ros2 launch GPSR service.launch.py` starts the service node together with Ollama, YOLO, Whisper and the motions (no gesture / VLM services, no `robot_ui`), so Terminal A and B are not needed.
+Alternatively, `ros2 launch GPSR service.launch.py` starts the service node together with Ollama, YOLO, the open-vocabulary detector, Whisper and the motions (no gesture / VLM services, no `robot_ui`), so Terminal A and B are not needed. It does not start the `microphone` node, so for spoken commands also run `ros2 run microphone mic`.
 
 ### 2.3 State machine: the full task
 
@@ -169,13 +181,13 @@ Commands shorter than 3 words are rejected.
 
 | File | Purpose |
 |---|---|
-| [params.yaml](config/params.yaml) | Runtime parameters (see above) |
-| [locations.yaml](config/locations.yaml) | Rooms (have a `polygon`) and sub-locations (`room`, `placeable`) with navigation poses |
-| [objects.yaml](config/objects.yaml) | Objects: `category`, default `location`, `size`, `aliases`, `detect_as` (YOLO classes the object is detected as) |
-| [people.yaml](config/people.yaml) | Known people |
-| [general_knowledge.yaml](config/general_knowledge.yaml) | Facts for answering questions |
-| [skills.yaml](config/skills.yaml) | Skill signatures shown to the LLM |
-| [dispatch_tests.yaml](config/dispatch_tests.yaml) | Dispatcher test cases |
+| `config/params.yaml` | Runtime parameters (see above) |
+| `config/locations.yaml` | Rooms (have a `polygon`) and sub-locations (`room`, `placeable`) with navigation poses |
+| `config/objects.yaml` | Objects: `category`, default `location`, `size`, `aliases`, `detect_as` (YOLO classes the object is detected as) |
+| `config/people.yaml` | Known people |
+| `config/general_knowledge.yaml` | Facts for answering questions |
+| `config/skills.yaml` | Skill signatures shown to the LLM |
+| `config/dispatch_tests.yaml` | Dispatcher test cases |
 
 Nothing about the arena is hardcoded: room membership, the planner's object list, the plan checks and the Whisper vocabulary are all built from these files.
 
@@ -190,7 +202,7 @@ Nothing about the arena is hardcoded: room membership, the planner's object list
 
 ### Command generator
 
-[command_generator_data/](command_generator_data/) holds the data for the [RoboCup@Home CommandGenerator](https://github.com/RoboCupAtHome/CommandGenerator), in the same layout as the competition repos and exported from the config files. See its [README](command_generator_data/README.md).
+`command_generator_data/` holds the data for the [RoboCup@Home CommandGenerator](https://github.com/RoboCupAtHome/CommandGenerator), in the same layout as the competition repos and exported from the config files. See its `command_generator_data/README.md`.
 
 ```bash
 athome-generator -d command_generator_data          # interactive
@@ -201,7 +213,7 @@ athome-generator-gpsr-ui -d command_generator_data  # web UI
 
 ## 4. Skill mapping status
 
-Implemented in [dispatch_skill.py](GPSR/states/dispatch_skill.py).
+Implemented in `GPSR/states/dispatch_skill.py`.
 
 | Skill | Status | Notes | Tested |
 |------|------|------|------|
@@ -234,7 +246,7 @@ Implemented in [dispatch_skill.py](GPSR/states/dispatch_skill.py).
 
 ## 5. Skill test log
 
-Tick a skill once it works on the real robot ([config/dispatch_tests.yaml](config/dispatch_tests.yaml) has the test cases). Add notes as indented bullets.
+Tick a skill once it works on the real robot (`config/dispatch_tests.yaml` has the test cases). Add notes as indented bullets.
 
 - [x] `go_to_location`
 - [x] `say`
@@ -271,7 +283,7 @@ Tick a skill once it works on the real robot ([config/dispatch_tests.yaml](confi
 
 ## 6. Implementation notes
 
-**Command / plan checks** ([validation.py](GPSR/validation.py)): a command must contain a command verb and mention a known location, object, category, person or generic entity ("me", "person", ...). It is checked before planning. Plans are rejected if they use an unknown skill, location or object. Both lead to "could you rephrase". In microphone mode the robot also asks for a yes/no confirmation before planning.
+**Command / plan checks** (`GPSR/validation.py`): a command must contain a command verb and mention a known location, object, category, person or generic entity ("me", "person", ...). It is checked before planning. Plans are rejected if they use an unknown skill, location or object. Both lead to "could you rephrase". In microphone mode the robot also asks for a yes/no confirmation before planning.
 
 **Dispatcher:**
 - Object detection runs unfiltered (the yolo service detects every class if the filter contains an unknown name). Detections are matched against the target's name, aliases, category and `detect_as`.

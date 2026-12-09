@@ -12,9 +12,9 @@ This package depends on the following ROS packages:
 
 - colcon (buildtool)
 - lasr_speech_recognition_interfaces
-- [microphone](../../microphone/README.md) (at runtime – provides the `/microphone/record` service)
+- `microphone` (at runtime – provides the `/microphone/record` service)
 
-Python dependencies (see [requirements file](requirements.txt)):
+Python dependencies (see `requirements.txt`):
 
 - [openai-whisper](https://pypi.org/project/openai-whisper)
 - [soundfile](https://pypi.org/project/soundfile) – saving recordings
@@ -92,7 +92,7 @@ Each `TranscribeSpeech` goal is handled as follows:
 
 1. **Record** – the server calls `/microphone/record` in `phrase` mode. The microphone node uses
    Silero VAD to wait for speech (up to `start_timeout`) and records until `pause_threshold` seconds
-   of silence. See the [microphone README](../../microphone/README.md) for details.
+   of silence. See the `microphone` package README for details.
 2. **Transcribe** – the returned 16 kHz float samples are passed straight to the local Whisper
    model, with decoding options (`no_speech_threshold`, `logprob_threshold`,
    `hallucination_silence_threshold`, ...) set to reduce hallucinations on noise.

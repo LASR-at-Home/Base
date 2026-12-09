@@ -1,0 +1,19 @@
+## rosdoc2 configuration for lasr_speech_recognition_whisper.
+## Build with: rosdoc2 build --package-path common/speech/lasr_speech_recognition_whisper
+type: 'rosdoc2 config'
+version: 1
+
+---
+
+settings:
+    generate_package_index: true
+    ## Location of the Python sources, relative to this package's package.xml.
+    python_source: 'lasr_speech_recognition_whisper'
+    always_run_doxygen: false
+    always_run_sphinx_apidoc: false
+
+builders:
+    - sphinx: {
+        name: 'lasr_speech_recognition_whisper',
+        output_dir: ''
+    }

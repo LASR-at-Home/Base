@@ -3,7 +3,7 @@
 <package format="3">
   <name>lasr_vision_eye_tracker</name>
   <version>0.0.0</version>
-  <description>The lasr_vision_eye_tracker package</description>
+  <description>Action server that keeps TIAGo's head pointed at a person's eyes.</description>
   <maintainer email="fadimostefai@gmail.com">Fadi</maintainer>
   <license>MIT</license>
 
@@ -19,5 +19,6 @@
 
   <export>
     <build_type>ament_python</build_type>
+    <rosdoc2>rosdoc2.yaml</rosdoc2>
   </export>
 </package>

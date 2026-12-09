@@ -3,7 +3,7 @@
 <package format="3">
   <name>restaurant</name>
   <version>0.0.0</version>
-  <description>Restaurant task</description>
+  <description>RoboCup@Home Restaurant task state machine.</description>
   <maintainer email="illiaputintsev03@gmail.com">illia</maintainer>
   <license>MIT</license>
 
@@ -29,6 +29,7 @@
   <build_depend>ament_virtualenv</build_depend>
   <export>
     <build_type>ament_python</build_type>
+    <rosdoc2>rosdoc2.yaml</rosdoc2>
     <pip_requirements>requirements.txt</pip_requirements>
   </export>
 </package>

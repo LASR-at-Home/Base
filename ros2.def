@@ -4,7 +4,7 @@
 ##
 
 Bootstrap: localimage
-From: /home/rexy/tiago_humble_os.sif
+From: /home/fadi/tiago_humble_os.sif
 
 %post -c /bin/bash
 export ROS_DISTRO=humble
@@ -25,6 +25,9 @@ cd /opt/robocup_ws/src
 ## apt update
 apt install -y python3-venv # missing dependency?
 python3 -m pip install --upgrade virtualenv # missing dependency?
+
+# rosdoc2 for building API documentation (see documentation/build_docs.sh)
+python3 -m pip install rosdoc2
 
 cd /opt/robocup_ws/src
 git clone https://github.com/locusrobotics/ament_virtualenv.git

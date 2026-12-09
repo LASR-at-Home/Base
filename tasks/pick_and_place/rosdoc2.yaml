@@ -1,0 +1,19 @@
+## rosdoc2 configuration for pick_and_place.
+## Build with: rosdoc2 build --package-path tasks/pick_and_place
+type: 'rosdoc2 config'
+version: 1
+
+---
+
+settings:
+    generate_package_index: true
+    ## Location of the Python sources, relative to this package's package.xml.
+    python_source: 'pick_and_place'
+    always_run_doxygen: false
+    always_run_sphinx_apidoc: false
+
+builders:
+    - sphinx: {
+        name: 'pick_and_place',
+        output_dir: ''
+    }

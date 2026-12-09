@@ -16,10 +16,11 @@ The packages in this repository are organized into distinct layers to separate i
 | **`common/`** | [`helpers`](common/helpers/README.md) | Common Python and ROS helper utilities and services. |
 |               | [`interfaces`](common/interfaces/README.md) | Web-based and touch user interfaces for robot control/monitoring. |
 |               | [`language`](common/language/README.md) | LLM inference services for information extraction. |
+|               | [`microphone`](common/microphone/README.md) | Owns the microphone and serves audio recordings (`/microphone/record`) to speech and sound skills. |
 |               | [`manipulation`](common/manipulation/README.md) | Grasping and motion control developed for the TIAGo gripper. |
 |               | [`navigation`](common/navigation/README.md) | Augmentations, planners, and controllers for mobile navigation. |
 |               | [`simulation`](common/simulation/README.md) | Gazebo simulation environments for testing and development. |
-|               | [`speech`](common/speech/README.md) | Whisper based speach recognition and Speech-To-Text (STT). |
+|               | [`speech`](common/speech/README.md) | Whisper based speech recognition and Speech-To-Text (STT). |
 |               | [`vision`](common/vision/README.md) | YOLO based services for object detection, segmentation, keypoint estimation and so on. |
 |               [**`documentation/`**](documentation/README.md) | — | General documenation and Guides. |
 | **`skills/`** | — | Fully modular states and state machines providing sub-behaviors (e.g., detection, speak, follow person). |
