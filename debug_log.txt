@@ -1,0 +1,480 @@
+(tiago-157c) Apptainer:~/ros_ws> ros2 run GPSR sm --ros-args --params-file src/Base/tasks/GPSR/config/params.yaml
+[INFO] [1796135207.206134749] [gpsr]: Starting GPSR state machine (input_mode=microphone, simulation=False)...
+[INFO] [1796135207.353941771] [gpsr]: [ros_clients_cache.py:_get_or_create:70] Creating new action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.366608218] [gpsr]: [ros_clients_cache.py:_get_or_create:70] Creating new action client for 'transcribe_speech' of type 'lasr_speech_recognition_interfaces.action._transcribe_speech.TranscribeSpeech'
+[INFO] [1796135207.379813890] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.380191758] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for 'transcribe_speech' of type 'lasr_speech_recognition_interfaces.action._transcribe_speech.TranscribeSpeech'
+[INFO] [1796135207.380501807] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.380800669] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for 'transcribe_speech' of type 'lasr_speech_recognition_interfaces.action._transcribe_speech.TranscribeSpeech'
+[INFO] [1796135207.381209671] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.381501931] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for 'transcribe_speech' of type 'lasr_speech_recognition_interfaces.action._transcribe_speech.TranscribeSpeech'
+[INFO] [1796135207.381798932] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.382078798] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for 'transcribe_speech' of type 'lasr_speech_recognition_interfaces.action._transcribe_speech.TranscribeSpeech'
+[INFO] [1796135207.382357221] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.382730661] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for 'transcribe_speech' of type 'lasr_speech_recognition_interfaces.action._transcribe_speech.TranscribeSpeech'
+[INFO] [1796135207.427894557] [gpsr]: Agent ready | local=gemma3-4b-8k | cloud=gemma4-31b @ off
+[INFO] [1796135207.428157996] [gpsr]: QueryLLM ready (skill selector + refiner + planner).
+[INFO] [1796135207.428486582] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.428994512] [gpsr]: [ros_clients_cache.py:_get_or_create:70] Creating new action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135207.456122337] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[WARN] [1796135207.457079828] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1796135207.674179262] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.674755597] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.675175106] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.675530661] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135207.676230589] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'WAIT_START'
+[INFO] [1796135215.095407696] [gpsr]: [monitor_state.py:execute:174] Processing msg from topic '/gpsr/start'
+[INFO] [1796135215.095642938] [gpsr]: [state_machine.py:start_cb:372] RECEIVED START SIGNAL
+[INFO] [1796135215.095880990] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'WAIT_START' : 'succeeded' --> 'GO_TO_INSTRUCT_POINT'
+[INFO] [1796135215.096834996] [basic_navigator]: Navigating to goal: 0.042011573910713196 0.032788991928100586...
+[INFO] [1796135230.599167512] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'GO_TO_INSTRUCT_POINT' : 'succeeded' --> 'CHECK_INSTRUCTION'
+[INFO] [1796135230.599965890] [gpsr]: [state_machine.py:checkRequest:438] I am ready for the first command. Please state it.
+[INFO] [1796135230.600305360] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_INSTRUCTION' : 'next' --> 'REQUEST_AND_WAIT_FOR_COMMAND'
+[INFO] [1796135230.600509776] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'SAY'
+[INFO] [1796135230.600785166] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135230.601434654] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135235.142801757] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY' : 'succeeded' --> 'LISTEN'
+[INFO] [1796135235.143158132] [gpsr]: [action_state.py:execute:173] Waiting for action 'transcribe_speech'
+[INFO] [1796135235.143910387] [gpsr]: [action_state.py:execute:194] Sending goal to action 'transcribe_speech'
+[INFO] [1796135246.474163350] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'LISTEN' : 'succeeded' --> 'CHECK_SPEECH_1'
+[INFO] [1796135246.474557513] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_SPEECH_1' : 'succeeded' --> 'succeeded'
+[INFO] [1796135246.474792655] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135246.475022245] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'REQUEST_AND_WAIT_FOR_COMMAND' : 'succeeded' --> 'CHECK_TRANSCRIPT'
+[INFO] [1796135246.475306826] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_TRANSCRIPT' : 'valid' --> 'SET_CONFIRM_PROMPT'
+[INFO] [1796135246.475563035] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SET_CONFIRM_PROMPT' : 'succeeded' --> 'CONFIRM_COMMAND'
+[INFO] [1796135246.475808956] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'SAY'
+[INFO] [1796135246.476117824] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135246.476941380] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135257.082615172] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY' : 'succeeded' --> 'LISTEN'
+[INFO] [1796135257.082945938] [gpsr]: [action_state.py:execute:173] Waiting for action 'transcribe_speech'
+[INFO] [1796135257.083587772] [gpsr]: [action_state.py:execute:194] Sending goal to action 'transcribe_speech'
+[INFO] [1796135262.372281957] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'LISTEN' : 'succeeded' --> 'CHECK_SPEECH_1'
+[INFO] [1796135262.372795440] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_SPEECH_1' : 'succeeded' --> 'succeeded'
+[INFO] [1796135262.373160668] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135262.373521301] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CONFIRM_COMMAND' : 'succeeded' --> 'CHECK_CONFIRMATION'
+[INFO] [1796135262.373949371] [gpsr]: [state_machine.py:checkConfirmation:416] Confirmation answer: 'Why do you have that shit? No.'
+[INFO] [1796135262.374442417] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_CONFIRMATION' : 'no' --> 'COUNT_SPEECH_FAILURE'
+[INFO] [1796135262.374839523] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'COUNT_SPEECH_FAILURE' : 'request_rephrase' --> 'REQUEST_REPHRASE'
+[INFO] [1796135262.375247296] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135262.376175707] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135265.537329157] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'REQUEST_REPHRASE' : 'succeeded' --> 'REQUEST_AND_WAIT_FOR_COMMAND'
+[INFO] [1796135265.537767531] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'SAY'
+[INFO] [1796135265.538238426] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135265.539064465] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135270.078807103] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY' : 'succeeded' --> 'LISTEN'
+[INFO] [1796135270.079274070] [gpsr]: [action_state.py:execute:173] Waiting for action 'transcribe_speech'
+[INFO] [1796135270.080099812] [gpsr]: [action_state.py:execute:194] Sending goal to action 'transcribe_speech'
+[INFO] [1796135279.812184732] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'LISTEN' : 'succeeded' --> 'CHECK_SPEECH_1'
+[INFO] [1796135279.812679545] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_SPEECH_1' : 'succeeded' --> 'succeeded'
+[INFO] [1796135279.812991812] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135279.813279913] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'REQUEST_AND_WAIT_FOR_COMMAND' : 'succeeded' --> 'CHECK_TRANSCRIPT'
+[INFO] [1796135279.813527362] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_TRANSCRIPT' : 'valid' --> 'SET_CONFIRM_PROMPT'
+[INFO] [1796135279.813798302] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SET_CONFIRM_PROMPT' : 'succeeded' --> 'CONFIRM_COMMAND'
+[INFO] [1796135279.814080143] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'SAY'
+[INFO] [1796135279.814381765] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135279.814982856] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135290.818098303] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY' : 'succeeded' --> 'LISTEN'
+[INFO] [1796135290.818405241] [gpsr]: [action_state.py:execute:173] Waiting for action 'transcribe_speech'
+[INFO] [1796135290.818996032] [gpsr]: [action_state.py:execute:194] Sending goal to action 'transcribe_speech'
+[INFO] [1796135294.265949365] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'LISTEN' : 'succeeded' --> 'CHECK_SPEECH_1'
+[INFO] [1796135294.266441111] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_SPEECH_1' : 'succeeded' --> 'succeeded'
+[INFO] [1796135294.266779541] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135294.267067028] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CONFIRM_COMMAND' : 'succeeded' --> 'CHECK_CONFIRMATION'
+[INFO] [1796135294.267365191] [gpsr]: [state_machine.py:checkConfirmation:416] Confirmation answer: 'Yes.'
+[INFO] [1796135294.267621370] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_CONFIRMATION' : 'yes' --> 'QUERY_LLM'
+[INFO] [1796135294.269005107] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135294.270310399] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135297.769049864] [gpsr]: Transcription cleaned: 'Please fetch the pringles can from the study table, then return to me and give it to me.' → 'fetch the pringles can from the study table, then return to me and give it to me.'
+[INFO] [1796135297.769339057] [gpsr]: Query: 'fetch the pringles can from the study table, then return to me and give it to me.'
+[INFO] [1796135313.300814414] [gpsr]: === PLAN [LOCAL] 19.0s === go to study table, find pringles can, pick it up, and give it to operator
+[INFO] [1796135313.301042325] [gpsr]:   [1] say(text=Here is my plan. Step 1: go to the study table. Step 2: find the pringles. Step 3: pick up the pringles. Step 4: give it to you. Step 5: return to you.)
+[INFO] [1796135313.301210718] [gpsr]:   [2] go_to_location(location=study table)
+[INFO] [1796135313.301376919] [gpsr]:   [3] find_object(object=pringles, location=study table)
+[INFO] [1796135313.301540700] [gpsr]:   [4] pick_up(object=pringles)
+[INFO] [1796135313.301705810] [gpsr]:   [5] give_to_person(person=operator)
+[INFO] [1796135313.302454138] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'QUERY_LLM' : 'succeeded' --> 'CHECK_OUTCOME'
+[INFO] [1796135313.302965213] [gpsr]: [state_machine.py:checkOutcome:470] [{'skill': 'say', 'args': {'text': 'Here is my plan. Step 1: go to the study table. Step 2: find the pringles. Step 3: pick up the pringles. Step 4: give it to you. Step 5: return to you.'}}, {'skill': 'go_to_location', 'args': {'location': 'study table'}}, {'skill': 'find_object', 'args': {'object': 'pringles', 'location': 'study table'}}, {'skill': 'pick_up', 'args': {'object': 'pringles'}}, {'skill': 'give_to_person', 'args': {'person': 'operator'}}]
+[INFO] [1796135313.303352047] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_OUTCOME' : 'succeeded' --> 'READBACK'
+[INFO] [1796135313.303915098] [gpsr]: Here is my plan. Step 1: go to the study table. Step 2: find the pringles. Step 3: pick up the pringles. Step 4: give it to you. Step 5: return to you.
+[INFO] [1796135313.304484247] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135313.305084833] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135313.306002518] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135330.908700714] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'READBACK' : 'succeeded' --> 'WAIT_BEFORE_NEXT'
+[INFO] [1796135330.908996359] [gpsr]: [wait.py:execute:21] Waiting for 5 seconds.
+[INFO] [1796135335.914062164] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'WAIT_BEFORE_NEXT' : 'succeeded' --> 'STORE_PLAN'
+[INFO] [1796135335.914420915] [gpsr]: [state_machine.py:storePlan:537] Stored plan 1 (instruction 1).
+[INFO] [1796135335.914635082] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'STORE_PLAN' : 'collect_next' --> 'CHECK_INSTRUCTION'
+[INFO] [1796135335.914883026] [gpsr]: [state_machine.py:checkRequest:438] I am ready for the second command. Please state it.
+[INFO] [1796135335.915093792] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_INSTRUCTION' : 'next' --> 'REQUEST_AND_WAIT_FOR_COMMAND'
+[INFO] [1796135335.915295871] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'SAY'
+[INFO] [1796135335.915552339] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135335.916226742] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135340.557468322] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY' : 'succeeded' --> 'LISTEN'
+[INFO] [1796135340.557815998] [gpsr]: [action_state.py:execute:173] Waiting for action 'transcribe_speech'
+[INFO] [1796135340.558491832] [gpsr]: [action_state.py:execute:194] Sending goal to action 'transcribe_speech'
+[INFO] [1796135350.100783779] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'LISTEN' : 'succeeded' --> 'CHECK_SPEECH_1'
+[INFO] [1796135350.101087616] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_SPEECH_1' : 'succeeded' --> 'succeeded'
+[INFO] [1796135350.101299464] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135350.101505057] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'REQUEST_AND_WAIT_FOR_COMMAND' : 'succeeded' --> 'CHECK_TRANSCRIPT'
+[INFO] [1796135350.101758333] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_TRANSCRIPT' : 'valid' --> 'SET_CONFIRM_PROMPT'
+[INFO] [1796135350.101972631] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SET_CONFIRM_PROMPT' : 'succeeded' --> 'CONFIRM_COMMAND'
+[INFO] [1796135350.102162171] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'SAY'
+[INFO] [1796135350.102396992] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135350.103134166] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135361.569931732] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY' : 'succeeded' --> 'LISTEN'
+[INFO] [1796135361.570497085] [gpsr]: [action_state.py:execute:173] Waiting for action 'transcribe_speech'
+[INFO] [1796135361.571464620] [gpsr]: [action_state.py:execute:194] Sending goal to action 'transcribe_speech'
+[INFO] [1796135364.968251232] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'LISTEN' : 'succeeded' --> 'CHECK_SPEECH_1'
+[INFO] [1796135364.968614604] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_SPEECH_1' : 'succeeded' --> 'succeeded'
+[INFO] [1796135364.968875098] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135364.969121494] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CONFIRM_COMMAND' : 'succeeded' --> 'CHECK_CONFIRMATION'
+[INFO] [1796135364.969405575] [gpsr]: [state_machine.py:checkConfirmation:416] Confirmation answer: 'Yes.'
+[INFO] [1796135364.969688562] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_CONFIRMATION' : 'yes' --> 'QUERY_LLM'
+[INFO] [1796135364.972613537] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135364.973599285] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135366.064772420] [gpsr]: Query: 'Proceed to the office and subsequently find the person waving and guide them to the sofa.'
+[INFO] [1796135378.939069169] [gpsr]: === PLAN [LOCAL] 14.0s === Navigate to the office, then find the person waving, and guide them to the sofa
+[INFO] [1796135378.939430363] [gpsr]:   [1] say(text=Here is my plan. Step 1: navigate to the office. Step 2: find the person waving. Step 3: guide you to the sofa.)
+[INFO] [1796135378.939729059] [gpsr]:   [2] go_to_location(location=office)
+[INFO] [1796135378.940017047] [gpsr]:   [3] find_person(location=office)
+[INFO] [1796135378.940302672] [gpsr]:   [4] guide_person(name=operator, start=office, end=sofa)
+[INFO] [1796135378.941046693] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'QUERY_LLM' : 'succeeded' --> 'CHECK_OUTCOME'
+[INFO] [1796135378.941536794] [gpsr]: [state_machine.py:checkOutcome:470] [{'skill': 'say', 'args': {'text': 'Here is my plan. Step 1: navigate to the office. Step 2: find the person waving. Step 3: guide you to the sofa.'}}, {'skill': 'go_to_location', 'args': {'location': 'office'}}, {'skill': 'find_person', 'args': {'location': 'office'}}, {'skill': 'guide_person', 'args': {'name': 'operator', 'start': 'office', 'end': 'sofa'}}]
+[INFO] [1796135378.941909714] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_OUTCOME' : 'succeeded' --> 'READBACK'
+[INFO] [1796135378.942299755] [gpsr]: Here is my plan. Step 1: navigate to the office. Step 2: find the person waving. Step 3: guide you to the sofa.
+[INFO] [1796135378.942780955] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135378.943244010] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135378.944133765] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135390.919738555] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'READBACK' : 'succeeded' --> 'WAIT_BEFORE_NEXT'
+[INFO] [1796135390.920044699] [gpsr]: [wait.py:execute:21] Waiting for 5 seconds.
+[INFO] [1796135395.925621712] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'WAIT_BEFORE_NEXT' : 'succeeded' --> 'STORE_PLAN'
+[INFO] [1796135395.925985077] [gpsr]: [state_machine.py:storePlan:537] Stored plan 2 (instruction 2).
+[INFO] [1796135395.926220035] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'STORE_PLAN' : 'collect_next' --> 'CHECK_INSTRUCTION'
+[INFO] [1796135395.926476224] [gpsr]: [state_machine.py:checkRequest:438] I am ready for the last command. Please state it.
+[INFO] [1796135395.926695445] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_INSTRUCTION' : 'next' --> 'REQUEST_AND_WAIT_FOR_COMMAND'
+[INFO] [1796135395.927023018] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'SAY'
+[INFO] [1796135395.927327859] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135395.927998444] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135400.439310533] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY' : 'succeeded' --> 'LISTEN'
+[INFO] [1796135400.439675994] [gpsr]: [action_state.py:execute:173] Waiting for action 'transcribe_speech'
+[INFO] [1796135400.440346244] [gpsr]: [action_state.py:execute:194] Sending goal to action 'transcribe_speech'
+[INFO] [1796135409.220148270] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'LISTEN' : 'succeeded' --> 'CHECK_SPEECH_1'
+[INFO] [1796135409.220510305] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_SPEECH_1' : 'succeeded' --> 'succeeded'
+[INFO] [1796135409.220766724] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135409.221019514] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'REQUEST_AND_WAIT_FOR_COMMAND' : 'succeeded' --> 'CHECK_TRANSCRIPT'
+[INFO] [1796135409.221319971] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_TRANSCRIPT' : 'valid' --> 'SET_CONFIRM_PROMPT'
+[INFO] [1796135409.221596223] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SET_CONFIRM_PROMPT' : 'succeeded' --> 'CONFIRM_COMMAND'
+[INFO] [1796135409.221851904] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'SAY'
+[INFO] [1796135409.222151730] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135409.223025103] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135419.646377121] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY' : 'succeeded' --> 'LISTEN'
+[INFO] [1796135419.646770454] [gpsr]: [action_state.py:execute:173] Waiting for action 'transcribe_speech'
+[INFO] [1796135419.647525203] [gpsr]: [action_state.py:execute:194] Sending goal to action 'transcribe_speech'
+[INFO] [1796135423.167008244] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'LISTEN' : 'succeeded' --> 'CHECK_SPEECH_1'
+[INFO] [1796135423.167402990] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_SPEECH_1' : 'succeeded' --> 'succeeded'
+[INFO] [1796135423.167682989] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135423.167946022] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CONFIRM_COMMAND' : 'succeeded' --> 'CHECK_CONFIRMATION'
+[INFO] [1796135423.168248796] [gpsr]: [state_machine.py:checkConfirmation:416] Confirmation answer: 'Yes.'
+[INFO] [1796135423.168534020] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_CONFIRMATION' : 'yes' --> 'QUERY_LLM'
+[INFO] [1796135423.171072526] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135423.172160411] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135424.280991303] [gpsr]: Query: 'Count the number of water bottles that are on the dining table and tell it to me.'
+[INFO] [1796135439.413033518] [gpsr]: === PLAN [LOCAL] 16.2s === go to dining table, find water bottles, count them, report back
+[INFO] [1796135439.413694362] [gpsr]:   [1] say(text=Here is my plan. Step 1: go to the dining table. Step 2: find the water bottles. Step 3: count the water bottles. Step 4: return to you and report the count.)
+[INFO] [1796135439.414302866] [gpsr]:   [2] go_to_location(location=dining table)
+[INFO] [1796135439.414906362] [gpsr]:   [3] find_object(object=water bottle, location=dining table)
+[INFO] [1796135439.415467875] [gpsr]:   [4] count_objects(object=water bottle, location=dining table)
+[INFO] [1796135439.416020403] [gpsr]:   [5] go_to_location(location=instruction point)
+[INFO] [1796135439.416561064] [gpsr]:   [6] say(text=There are [result] water bottles on the dining table.)
+[INFO] [1796135439.417300638] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'QUERY_LLM' : 'succeeded' --> 'CHECK_OUTCOME'
+[INFO] [1796135439.417820216] [gpsr]: [state_machine.py:checkOutcome:470] [{'skill': 'say', 'args': {'text': 'Here is my plan. Step 1: go to the dining table. Step 2: find the water bottles. Step 3: count the water bottles. Step 4: return to you and report the count.'}}, {'skill': 'go_to_location', 'args': {'location': 'dining table'}}, {'skill': 'find_object', 'args': {'object': 'water bottle', 'location': 'dining table'}}, {'skill': 'count_objects', 'args': {'object': 'water bottle', 'location': 'dining table'}}, {'skill': 'go_to_location', 'args': {'location': 'instruction point'}}, {'skill': 'say', 'args': {'text': 'There are [result] water bottles on the dining table.'}}]
+[INFO] [1796135439.418173890] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CHECK_OUTCOME' : 'succeeded' --> 'READBACK'
+[INFO] [1796135439.418549598] [gpsr]: Here is my plan. Step 1: go to the dining table. Step 2: find the water bottles. Step 3: count the water bottles. Step 4: return to you and report the count.
+[INFO] [1796135439.419032047] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135439.419487582] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135439.420369362] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135455.415572894] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'READBACK' : 'succeeded' --> 'WAIT_BEFORE_NEXT'
+[INFO] [1796135455.415952688] [gpsr]: [wait.py:execute:21] Waiting for 5 seconds.
+[INFO] [1796135460.421065604] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'WAIT_BEFORE_NEXT' : 'succeeded' --> 'STORE_PLAN'
+[INFO] [1796135460.421451316] [gpsr]: [state_machine.py:storePlan:537] Stored plan 3 (instruction 3).
+[INFO] [1796135460.421707191] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'STORE_PLAN' : 'execute' --> 'NEXT_PLAN'
+[INFO] [1796135460.421970056] [gpsr]: Executing command 1.
+[INFO] [1796135460.422308186] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135460.422624339] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135460.423240518] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135462.651807385] [gpsr]: [state_machine.py:nextPlan:560] Executing plan 1 of 3.
+[INFO] [1796135462.652101137] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'NEXT_PLAN' : 'execute' --> 'PRE_NAV'
+[INFO] [1796135462.652418085] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of pre_navigation
+[INFO] [1796135462.652638982] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135462.653236464] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135465.317849289] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135465.318166493] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'PRE_NAV' : 'succeeded' --> 'DISPATCH_SKILL'
+[INFO] [1796135465.318624304] [gpsr]: Navigating to 'study table'
+[WARN] [1796135465.320785758] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1796135465.625617199] [basic_navigator]: Navigating to goal: 6.398460865020752 2.474100112915039...
+[INFO] [1796135517.916024720] [gpsr]: Navigating to 'study table'
+[WARN] [1796135517.920034548] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1796135518.321948134] [basic_navigator]: Navigating to goal: 6.398460865020752 2.474100112915039...
+[INFO] [1796135519.446817073] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135519.447207988] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of look_centre
+[INFO] [1796135519.447472501] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135519.448115187] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135520.975331200] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135521.078098925] [gpsr]: [detect_objects_open_vocab.py:execute:332] Looking for ['green pringles crisps tube']
+[INFO] [1796135527.557214369] [gpsr]: [detect_objects_open_vocab.py:execute:355]   raw: 'green pringles crisps tube' -> pringles 0.81 box [58, 420, 60, 113]
+[INFO] [1796135527.557468669] [gpsr]: [detect_objects_open_vocab.py:execute:359] Detector returned 1 box(es), 1 kept after group-box removal and NMS
+[INFO] [1796135528.068203782] [gpsr]: [detect_objects_open_vocab.py:execute:403] Found 1 object(s)
+[INFO] [1796135528.068545610] [gpsr]: [detect_objects_open_vocab.py:execute:410]   pringles 0.81 (7.34, 3.17, 0.89) in map
+[INFO] [1796135528.072583141] [gpsr]: [look_centre] 1 detected, 1 match 'pringles', 1 inside the location
+[INFO] [1796135528.073091569] [gpsr]: 'pringles' is at (7.34, 3.17, 0.89)
+[INFO] [1796135528.083731642] [gpsr]: [ros_clients_cache.py:_get_or_create:70] Creating new action client for '/head_controller/point_head_action' of type 'control_msgs.action._point_head.PointHead'
+[INFO] [1796135528.194720942] [gpsr]: [look_to_point.py:_create_goal:45] Sending PointHead goal: frame=map, point=(7.345, 3.172, 0.887)
+[INFO] [1796135528.195102763] [gpsr]: [action_state.py:execute:173] Waiting for action '/head_controller/point_head_action'
+[INFO] [1796135528.195722413] [gpsr]: [action_state.py:execute:194] Sending goal to action '/head_controller/point_head_action'
+[INFO] [1796135529.258150311] [gpsr]: Saying: I can see the pringles.
+[INFO] [1796135529.258369396] [gpsr]: I can see the pringles.
+[INFO] [1796135529.258718067] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135529.259039797] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135529.259736228] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135531.822312998] [gpsr]: 'pringles' is at (7.34, 3.17, 0.89)
+[INFO] [1796135531.822986997] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/head_controller/point_head_action' of type 'control_msgs.action._point_head.PointHead'
+[INFO] [1796135531.823344816] [gpsr]: [look_to_point.py:_create_goal:45] Sending PointHead goal: frame=map, point=(7.345, 3.172, 0.887)
+[INFO] [1796135531.823545217] [gpsr]: [action_state.py:execute:173] Waiting for action '/head_controller/point_head_action'
+[INFO] [1796135531.824137916] [gpsr]: [action_state.py:execute:194] Sending goal to action '/head_controller/point_head_action'
+[INFO] [1796135531.829889161] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135531.830244824] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135531.830538085] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135531.830809543] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135531.831097605] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'REQUEST'
+[INFO] [1796135531.831329696] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135531.831998519] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135538.603605830] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'REQUEST' : 'succeeded' --> 'OPEN_GRIPPER'
+[INFO] [1796135538.604055187] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of open
+[INFO] [1796135538.604436528] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135538.605298364] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135539.131815400] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135539.132131682] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'OPEN_GRIPPER' : 'succeeded' --> 'WAIT_5'
+[INFO] [1796135539.132391731] [gpsr]: [wait.py:execute:21] Waiting for 5 seconds.
+[INFO] [1796135544.137151969] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'WAIT_5' : 'succeeded' --> 'WARN_CLOSE'
+[INFO] [1796135544.137460096] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135544.138216204] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135549.081489779] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'WARN_CLOSE' : 'succeeded' --> 'CLOSE_GRIPPER'
+[INFO] [1796135549.081770163] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of close
+[INFO] [1796135549.081974407] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135549.082642092] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135549.591555011] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135549.591867310] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CLOSE_GRIPPER' : 'succeeded' --> 'succeeded'
+[INFO] [1796135549.592058771] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135550.093166488] [gpsr]: [ros_clients_cache.py:_get_or_create:70] Creating new service client for '/yolo/detect3d' of type 'lasr_vision_interfaces.srv._yolo_detection3_d.YoloDetection3D'
+[INFO] [1796135550.374087374] [gpsr]: [service_state.py:execute:140] Waiting for service '/yolo/detect3d'
+[INFO] [1796135550.374661334] [gpsr]: [service_state.py:execute:155] Sending request to service '/yolo/detect3d'
+[INFO] [1796135551.352142420] [gpsr]: [detect_3d.py:response_handler:119] Got 0 detections
+[INFO] [1796135551.352623161] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135551.353023808] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135551.353364466] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135551.353686979] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135551.354019779] [gpsr]: [state_machine.cpp:execute:497] Executing state machine with initial state 'REQUEST'
+[INFO] [1796135551.354278493] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135551.354905302] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135558.191154685] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'REQUEST' : 'succeeded' --> 'WAIT_3'
+[INFO] [1796135558.191460708] [gpsr]: [wait.py:execute:21] Waiting for 3 seconds.
+[INFO] [1796135561.195009967] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'WAIT_3' : 'succeeded' --> 'OPEN_GRIPPER'
+[INFO] [1796135561.195294382] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of open
+[INFO] [1796135561.195498051] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135561.196257372] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135561.711559822] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135561.711956416] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'OPEN_GRIPPER' : 'succeeded' --> 'WAIT_3_2'
+[INFO] [1796135561.715633222] [gpsr]: [wait.py:execute:21] Waiting for 3 seconds.
+[INFO] [1796135564.719105058] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'WAIT_3_2' : 'succeeded' --> 'WARN_CLOSE'
+[INFO] [1796135564.719477435] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135564.720271093] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135569.663995118] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'WARN_CLOSE' : 'succeeded' --> 'CLOSE_GRIPPER'
+[INFO] [1796135569.664282122] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of close
+[INFO] [1796135569.664498753] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135569.665132616] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135570.191465416] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135570.191808094] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'CLOSE_GRIPPER' : 'succeeded' --> 'succeeded'
+[INFO] [1796135570.192036590] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135570.693027904] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'DISPATCH_SKILL' : 'succeeded' --> 'SAY_COMPLETE'
+[INFO] [1796135570.694320453] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135570.695399324] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135576.310422084] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY_COMPLETE' : 'succeeded' --> 'RETURN_TO_INSTRUCT_POINT'
+[INFO] [1796135576.311261056] [basic_navigator]: Navigating to goal: 0.042011573910713196 0.032788991928100586...
+[INFO] [1796135639.749779525] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'RETURN_TO_INSTRUCT_POINT' : 'succeeded' --> 'NEXT_PLAN'
+[INFO] [1796135639.750083022] [gpsr]: Executing command 2.
+[INFO] [1796135639.750378827] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135639.750666810] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135639.751240511] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135641.946863669] [gpsr]: [state_machine.py:nextPlan:560] Executing plan 2 of 3.
+[INFO] [1796135641.947279237] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'NEXT_PLAN' : 'execute' --> 'PRE_NAV'
+[INFO] [1796135641.947678484] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of pre_navigation
+[INFO] [1796135641.948048210] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135641.949089817] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135644.615872922] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135644.616339029] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'PRE_NAV' : 'succeeded' --> 'DISPATCH_SKILL'
+[INFO] [1796135644.617095926] [gpsr]: Navigating to 'office'
+[INFO] [1796135644.770873703] [basic_navigator]: Navigating to goal: 5.768648147583008 3.4890899658203125...
+[INFO] [1796135696.067989885] [gpsr]: Navigating to 'office'
+[WARN] [1796135696.069613109] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1796135696.317352132] [basic_navigator]: Navigating to goal: 5.768648147583008 3.4890899658203125...
+[INFO] [1796135697.469696811] [gpsr]: Saying: I cannot see you so can you please step infront of me. I will wait a few seconds
+[INFO] [1796135697.469925868] [gpsr]: I cannot see you so can you please step infront of me. I will wait a few seconds
+[INFO] [1796135697.470476326] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135697.470918087] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135697.471592511] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135704.279887551] [gpsr]: [wait.py:execute:21] Waiting for 3 seconds.
+[INFO] [1796135707.283155802] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing service client for '/yolo/detect3d' of type 'lasr_vision_interfaces.srv._yolo_detection3_d.YoloDetection3D'
+[INFO] [1796135707.547271140] [gpsr]: [service_state.py:execute:140] Waiting for service '/yolo/detect3d'
+[INFO] [1796135707.547991526] [gpsr]: [service_state.py:execute:155] Sending request to service '/yolo/detect3d'
+[INFO] [1796135707.740080785] [gpsr]: [detect_3d.py:response_handler:119] Got 1 detections
+[INFO] [1796135707.740406544] [gpsr]: [detect_3d.py:response_handler:121]   person at (6.29, 2.20, 1.10)
+[INFO] [1796135707.740955761] [gpsr]: Person is at (6.29, 2.20, 1.10)
+[INFO] [1796135707.741700755] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/head_controller/point_head_action' of type 'control_msgs.action._point_head.PointHead'
+[INFO] [1796135707.742181752] [gpsr]: [look_to_point.py:_create_goal:45] Sending PointHead goal: frame=map, point=(6.286, 2.205, 1.095)
+[INFO] [1796135707.742436180] [gpsr]: [action_state.py:execute:173] Waiting for action '/head_controller/point_head_action'
+[INFO] [1796135707.743514617] [gpsr]: [action_state.py:execute:194] Sending goal to action '/head_controller/point_head_action'
+[WARN] [1796135712.744262035] [gpsr]: [ros_state_utils.py:wait_with_retry:57] Timeout reached while waiting for response from action '/head_controller/point_head_action'
+[INFO] [1796135712.744690325] [gpsr]: Saying: I found a person.
+[INFO] [1796135712.744990474] [gpsr]: I found a person.
+[INFO] [1796135712.745629104] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135712.748874642] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135712.749742053] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135715.081349040] [gpsr]: Navigating to 'office'
+[WARN] [1796135715.084386156] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1796135715.435960616] [basic_navigator]: Navigating to goal: 5.768648147583008 3.4890899658203125...
+[INFO] [1796135716.573878631] [gpsr]: Saying: operator, please follow me to the sofa.
+[INFO] [1796135716.574167162] [gpsr]: operator, please follow me to the sofa.
+[INFO] [1796135716.574606776] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135716.575134969] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135716.575940992] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135719.744342175] [gpsr]: Navigating to 'sofa'
+[WARN] [1796135719.748785451] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1796135720.192604033] [basic_navigator]: Navigating to goal: 0.6324307918548584 -1.5062469244003296...
+[INFO] [1796135753.459074341] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'DISPATCH_SKILL' : 'succeeded' --> 'SAY_COMPLETE'
+[INFO] [1796135753.459404616] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135753.460154593] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135759.073103591] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY_COMPLETE' : 'succeeded' --> 'RETURN_TO_INSTRUCT_POINT'
+[INFO] [1796135759.073921836] [basic_navigator]: Navigating to goal: 0.042011573910713196 0.032788991928100586...
+[INFO] [1796135778.070537071] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'RETURN_TO_INSTRUCT_POINT' : 'succeeded' --> 'NEXT_PLAN'
+[INFO] [1796135778.070964303] [gpsr]: Executing command 3.
+[INFO] [1796135778.071337429] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135778.071676620] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135778.072273326] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135780.270490066] [gpsr]: [state_machine.py:nextPlan:560] Executing plan 3 of 3.
+[INFO] [1796135780.270784152] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'NEXT_PLAN' : 'execute' --> 'PRE_NAV'
+[INFO] [1796135780.271025770] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of pre_navigation
+[INFO] [1796135780.271236685] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135780.271927308] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135782.983760659] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135782.984078577] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'PRE_NAV' : 'succeeded' --> 'DISPATCH_SKILL'
+[INFO] [1796135782.984386463] [gpsr]: Navigating to 'dining table'
+[INFO] [1796135783.143544721] [basic_navigator]: Navigating to goal: 2.1429244975319848 -1.5924187127986105...
+[INFO] [1796135794.822011108] [gpsr]: Navigating to 'dining table'
+[WARN] [1796135794.823625746] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1796135795.078135524] [basic_navigator]: Navigating to goal: 2.1429244975319848 -1.5924187127986105...
+[INFO] [1796135796.244549748] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135796.244932239] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of look_centre
+[INFO] [1796135796.245174338] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135796.245897498] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135797.771735352] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135797.873234342] [gpsr]: [detect_objects_open_vocab.py:execute:332] Looking for ['water bottle']
+[INFO] [1796135804.237107707] [gpsr]: [detect_objects_open_vocab.py:execute:355]   raw: 'water bottle' -> water bottle 0.68 box [460, 433, 40, 92]
+[INFO] [1796135804.237573475] [gpsr]: [detect_objects_open_vocab.py:execute:355]   raw: '' -> water bottle 0.32 box [617, 442, 44, 74]
+[INFO] [1796135804.237995413] [gpsr]: [detect_objects_open_vocab.py:execute:359] Detector returned 2 box(es), 2 kept after group-box removal and NMS
+[INFO] [1796135804.238763649] [gpsr]: [detect_objects_open_vocab.py:execute:391] no depth for the water bottle: dropped (require_point)
+[INFO] [1796135804.239074504] [gpsr]: [detect_objects_open_vocab.py:execute:391] no depth for the water bottle: dropped (require_point)
+[INFO] [1796135804.239369674] [gpsr]: [detect_objects_open_vocab.py:execute:403] Found 0 object(s)
+[INFO] [1796135804.244120731] [gpsr]: [look_centre] 0 detected, 0 match 'water bottle', 0 inside the location
+[INFO] [1796135804.244435401] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135804.244741318] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of look_down_centre
+[INFO] [1796135804.244967369] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135804.245604902] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135805.768713938] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135805.870495780] [gpsr]: [detect_objects_open_vocab.py:execute:332] Looking for ['water bottle']
+[INFO] [1796135812.323112925] [gpsr]: [detect_objects_open_vocab.py:execute:355]   raw: 'water bottle' -> water bottle 0.66 box [461, 152, 44, 111]
+[INFO] [1796135812.323348901] [gpsr]: [detect_objects_open_vocab.py:execute:355]   raw: '' -> water bottle 0.31 box [608, 178, 58, 125]
+[INFO] [1796135812.323550922] [gpsr]: [detect_objects_open_vocab.py:execute:359] Detector returned 2 box(es), 2 kept after group-box removal and NMS
+[INFO] [1796135812.324191724] [gpsr]: [detect_objects_open_vocab.py:execute:391] no depth for the water bottle: dropped (require_point)
+[INFO] [1796135812.324447249] [gpsr]: [detect_objects_open_vocab.py:execute:391] no depth for the water bottle: dropped (require_point)
+[INFO] [1796135812.324731025] [gpsr]: [detect_objects_open_vocab.py:execute:403] Found 0 object(s)
+[INFO] [1796135812.328837704] [gpsr]: [look_down_centre] 0 detected, 0 match 'water bottle', 0 inside the location
+[INFO] [1796135812.329039288] [gpsr]: Saying: I cannot see the water bottle.
+[INFO] [1796135812.329207806] [gpsr]: I cannot see the water bottle.
+[INFO] [1796135812.329540848] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135812.329881282] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135812.330567203] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135814.623142717] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135814.623489864] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of look_centre
+[INFO] [1796135814.623781995] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135814.624509452] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135816.148847213] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[WARN] [1796135816.149094660] [gpsr]: Skill 'find_object' ended with 'failed'
+[INFO] [1796135816.149274591] [gpsr]: Saying: I couldn't complete that step. Moving to the next part of the plan.
+[INFO] [1796135816.149440814] [gpsr]: I couldn't complete that step. Moving to the next part of the plan.
+[INFO] [1796135816.149757710] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135816.150056247] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135816.150660195] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135822.128015259] [gpsr]: Navigating to 'dining table'
+[WARN] [1796135822.130823704] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1796135822.480411453] [basic_navigator]: Navigating to goal: 2.1429244975319848 -1.5924187127986105...
+[INFO] [1796135823.664902840] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135823.665202671] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of look_centre
+[INFO] [1796135823.665456208] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135823.666302149] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135825.189472707] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135825.189876809] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing service client for '/yolo/detect3d' of type 'lasr_vision_interfaces.srv._yolo_detection3_d.YoloDetection3D'
+[INFO] [1796135825.457638986] [gpsr]: [service_state.py:execute:140] Waiting for service '/yolo/detect3d'
+[INFO] [1796135825.462025629] [gpsr]: [service_state.py:execute:155] Sending request to service '/yolo/detect3d'
+[INFO] [1796135825.549969507] [gpsr]: [detect_3d.py:response_handler:119] Got 4 detections
+[INFO] [1796135825.550421858] [gpsr]: [detect_3d.py:response_handler:121]   bottle at (3.42, -2.61, 0.71)
+[INFO] [1796135825.550746795] [gpsr]: [detect_3d.py:response_handler:121]   bottle at (nan, nan, nan)
+[INFO] [1796135825.551104305] [gpsr]: [detect_3d.py:response_handler:121]   bottle at (3.35, -2.01, 0.84)
+[INFO] [1796135825.551459754] [gpsr]: [detect_3d.py:response_handler:121]   bottle at (nan, nan, nan)
+[INFO] [1796135825.552076328] [gpsr]: [look_centre] 4 detected, 4 match 'water bottle', 4 inside the location
+[INFO] [1796135825.552467841] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135825.552903503] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of look_down_centre
+[INFO] [1796135825.555461388] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135825.558630502] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135827.070478253] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135827.321277236] [gpsr]: [service_state.py:execute:140] Waiting for service '/yolo/detect3d'
+[INFO] [1796135827.321896963] [gpsr]: [service_state.py:execute:155] Sending request to service '/yolo/detect3d'
+[INFO] [1796135827.355186945] [gpsr]: [detect_3d.py:response_handler:119] Got 4 detections
+[INFO] [1796135827.355465915] [gpsr]: [detect_3d.py:response_handler:121]   bottle at (3.36, -2.56, 0.75)
+[INFO] [1796135827.355725646] [gpsr]: [detect_3d.py:response_handler:121]   bottle at (3.34, -2.01, 0.84)
+[INFO] [1796135827.355945067] [gpsr]: [detect_3d.py:response_handler:121]   bottle at (nan, nan, nan)
+[INFO] [1796135827.356135603] [gpsr]: [detect_3d.py:response_handler:121]   bottle at (3.03, -2.13, 0.78)
+[INFO] [1796135827.357076212] [gpsr]: [look_down_centre] 4 detected, 4 match 'water bottle', 4 inside the location
+[INFO] [1796135827.357350268] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/play_motion2' of type 'play_motion2_msgs.action._play_motion2.PlayMotion2'
+[INFO] [1796135827.357624801] [yasmin_f3a65c47b8674350_node]: GIVING GOAL of look_centre
+[INFO] [1796135827.357875643] [gpsr]: [action_state.py:execute:173] Waiting for action '/play_motion2'
+[INFO] [1796135827.358599143] [gpsr]: [action_state.py:execute:194] Sending goal to action '/play_motion2'
+[INFO] [1796135828.869563831] [yasmin_f3a65c47b8674350_node]: Received result with response: play_motion2_msgs.action.PlayMotion2_Result(success=True, error='')
+[INFO] [1796135828.869901501] [gpsr]: Saying: I counted 4 water bottle.
+[INFO] [1796135828.870074411] [gpsr]: I counted 4 water bottle.
+[INFO] [1796135828.870395981] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135828.870705351] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135828.871341628] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135831.666672774] [gpsr]: Navigating to 'instruction point'
+[WARN] [1796135831.671345022] [rcl.logging_rosout]: Publisher already registered for provided node name. If this is due to multiple nodes with the same name then all logs for that logger name will go out over the existing publisher. As soon as any node with that name is destructed it will unregister the publisher, preventing any further logs for that name from being published on the rosout topic.
+[INFO] [1796135832.141956621] [basic_navigator]: Navigating to goal: 0.042011573910713196 0.032788991928100586...
+[INFO] [1796135883.363756123] [gpsr]: Saying: There are [result] water bottles on the dining table.
+[INFO] [1796135883.363998059] [gpsr]: There are [result] water bottles on the dining table.
+[INFO] [1796135883.364393071] [gpsr]: [ros_clients_cache.py:_get_or_create:68] Reusing existing action client for '/tts_engine/tts' of type 'tts_msgs.action._tts.TTS'
+[INFO] [1796135883.364804591] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135883.365597650] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135887.859005380] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'DISPATCH_SKILL' : 'succeeded' --> 'SAY_COMPLETE'
+[INFO] [1796135887.859325830] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135887.860117062] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135893.473191487] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY_COMPLETE' : 'succeeded' --> 'RETURN_TO_INSTRUCT_POINT'
+[INFO] [1796135893.473971171] [basic_navigator]: Navigating to goal: 0.042011573910713196 0.032788991928100586...
+[INFO] [1796135894.651138882] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'RETURN_TO_INSTRUCT_POINT' : 'succeeded' --> 'NEXT_PLAN'
+[INFO] [1796135894.651515198] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'NEXT_PLAN' : 'finish' --> 'SAY_TASK_OVER'
+[INFO] [1796135894.651819786] [gpsr]: [action_state.py:execute:173] Waiting for action '/tts_engine/tts'
+[INFO] [1796135894.652661797] [gpsr]: [action_state.py:execute:194] Sending goal to action '/tts_engine/tts'
+[INFO] [1796135898.110738046] [gpsr]: [state_machine.cpp:execute_step:635] State machine transitioning 'SAY_TASK_OVER' : 'succeeded' --> 'succeeded'
+[INFO] [1796135898.111129112] [gpsr]: [state_machine.cpp:execute_step:640] State machine ends with outcome 'succeeded'
+[INFO] [1796135898.111823463] [gpsr]: [state_machine.py:main:679] State machine finished with outcome: succeeded
+Segmentation fault (core dumped)
+[ros2run]: Process exited with failure 139
+(tiago-157c) Apptainer:~/ros_ws> 
+

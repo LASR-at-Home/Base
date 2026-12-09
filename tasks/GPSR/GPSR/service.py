@@ -18,16 +18,16 @@ from threading import Thread
 from rclpy.executors import MultiThreadedExecutor as Executor
 from GPSR.states import (
     DispatchSkill,
-    KeyboardInputState,
     ListenState,
     QueryLLM,
 )
 from GPSR.tts import say
 
 from std_msgs.msg import Empty
-from std_srvs.srv import SetBool
+from lasr_helper_interfaces.srv import GPSRQuery
 
 from GPSR.planner import PLAN_FAILED_TOKEN
+from GPSR.validation import is_yes
 
 from lasr_skills import (
     Say,
@@ -57,29 +57,75 @@ class GPSR_sm(yasmin.StateMachine):
     not loop to collect further commands or store plans for later.
     """
 
-    def __init__(self, node, dispatch: bool = False):
+    def __init__(self, node, dispatch: bool = False, command: str = ""):
         super().__init__(outcomes=["succeeded", "failed"])
 
         self.node = node
         self.dispatch = dispatch
+        # A command passed in the service call replaces the microphone
+        self.command = command.strip()
         self.understand_attempts = 0
         self.operator_attempts = 0
 
-        self.add_state(
-            "SET_PROMPT",
-            yasmin.CbState(outcomes=["succeeded"], callback=self.setPrompt),
-            transitions={"succeeded": "REQUEST_AND_WAIT_FOR_COMMAND"},
-        )
+        if not self.command:  # no command given: listen on the microphone
+            self.add_state(
+                "SET_PROMPT",
+                yasmin.CbState(outcomes=["succeeded"], callback=self.setPrompt),
+                transitions={"succeeded": "REQUEST_AND_WAIT_FOR_COMMAND"},
+            )
 
-        self.add_state(
-            "REQUEST_AND_WAIT_FOR_COMMAND",
-            AskAndListen(),
-            transitions={
-                "succeeded": "CHECK_TRANSCRIPT",
-                "failed": "CHECK_TRANSCRIPT",
-            },
-            remappings={"tts_phrase": "instruction_text"},
-        )
+            self.add_state(
+                "REQUEST_AND_WAIT_FOR_COMMAND",
+                AskAndListen(),
+                transitions={
+                    "succeeded": "CHECK_TRANSCRIPT",
+                    "failed": "CHECK_TRANSCRIPT",
+                },
+                remappings={"tts_phrase": "instruction_text"},
+            )
+
+            # Speech recognition errors are caught here, before planning: the robot
+            # repeats what it heard and only plans it if the operator says yes
+            self.add_state(
+                "SET_CONFIRM_PROMPT",
+                yasmin.CbState(outcomes=["succeeded"], callback=self.setConfirmPrompt),
+                transitions={"succeeded": "CONFIRM_COMMAND"},
+            )
+
+            self.add_state(
+                "CONFIRM_COMMAND",
+                AskAndListen(),
+                transitions={
+                    "succeeded": "CHECK_CONFIRMATION",
+                    "failed": "CHECK_CONFIRMATION",
+                },
+                remappings={
+                    "tts_phrase": "confirm_text",
+                    "transcribed_speech": "confirmation",
+                },
+            )
+
+            self.add_state(
+                "CHECK_CONFIRMATION",
+                yasmin.CbState(outcomes=["yes", "no"], callback=self.checkConfirmation),
+                transitions={
+                    "yes": "QUERY_LLM",
+                    "no": "COUNT_SPEECH_FAILURE",
+                },
+            )
+            after_transcript = "SET_CONFIRM_PROMPT"
+
+        else:
+            self.add_state(
+                "REQUEST_AND_WAIT_FOR_COMMAND",
+                yasmin.CbState(outcomes=["succeeded"], callback=self.useCommand),
+                transitions={
+                    # Through CHECK_TRANSCRIPT so that `placeholders` is set for
+                    # the "Command heard: {}" Say that runs alongside the planner
+                    "succeeded": "CHECK_TRANSCRIPT",
+                },
+            )
+            after_transcript = "QUERY_LLM"  # given text needs no confirmation
 
         self.add_state(
             "CHECK_TRANSCRIPT",
@@ -88,24 +134,12 @@ class GPSR_sm(yasmin.StateMachine):
                 callback=self.checkTranscript,
             ),
             transitions={
-                "valid": "QUERY_LLM",
+                "valid": after_transcript,
                 "invalid": "COUNT_SPEECH_FAILURE",
             },
         )
 
-        self.add_state(
-            "COUNT_SPEECH_FAILURE",
-            yasmin.CbState(
-                outcomes=["request_rephrase", "request_operator", "failed"],
-                callback=self.countSpeechFailure,
-            ),
-            transitions={
-                "request_rephrase": "REQUEST_REPHRASE",
-                "request_operator": "REQUEST_OPERATOR",
-                "failed": "UNABLE_TO_UNDERSTAND",
-            },
-        )
-
+        # LLM Query (Planner)
         plan_con = yasmin.Concurrence(
             states={
                 "QUERY_LLM": QueryLLM(node),
@@ -150,6 +184,52 @@ class GPSR_sm(yasmin.StateMachine):
             },
         )
 
+        # Bad outcome handle
+        self.add_state(
+            "COUNT_SPEECH_FAILURE",
+            yasmin.CbState(
+                outcomes=["request_rephrase", "request_operator", "failed"],
+                callback=self.countSpeechFailure,
+            ),
+            transitions={
+                "request_rephrase": "REQUEST_REPHRASE",
+                "request_operator": "REQUEST_OPERATOR",
+                "failed": "UNABLE_TO_UNDERSTAND",
+            },
+        )
+
+        self.add_state(
+            "REQUEST_REPHRASE",
+            Say(text="I'm sorry, could you rephrase the command."),
+            transitions={
+                "succeeded": "REQUEST_AND_WAIT_FOR_COMMAND",
+                "aborted": "failed",
+                "canceled": "failed",
+            },
+        )
+
+        self.add_state(
+            "REQUEST_OPERATOR",
+            Say(
+                text="I am having trouble understanding. Could the operator please state the command for me?"
+            ),
+            transitions={
+                "succeeded": "REQUEST_AND_WAIT_FOR_COMMAND",
+                "aborted": "failed",
+                "canceled": "failed",
+            },
+        )
+
+        self.add_state(
+            "UNABLE_TO_UNDERSTAND",
+            Say(text="I cannot understand or do that currently."),
+            transitions={
+                "succeeded": "failed",
+                "aborted": "failed",
+                "canceled": "failed",
+            },
+        )
+
         readback_state = yasmin.CbState(outcomes=["succeeded"], callback=self.readback)
         readback_state.add_input_key("transcribed_speech")
         readback_state.add_input_key("steps")
@@ -159,6 +239,7 @@ class GPSR_sm(yasmin.StateMachine):
             transitions={"succeeded": "CHECK_DISPATCH"},
         )
 
+        # Dispatcher
         self.add_state(
             "CHECK_DISPATCH",
             yasmin.CbState(
@@ -200,46 +281,40 @@ class GPSR_sm(yasmin.StateMachine):
             },
         )
 
-        self.add_state(
-            "REQUEST_REPHRASE",
-            Say(text="I'm sorry, could you rephrase the command."),
-            transitions={
-                "succeeded": "REQUEST_AND_WAIT_FOR_COMMAND",
-                "aborted": "failed",
-                "canceled": "failed",
-            },
-        )
-
-        self.add_state(
-            "REQUEST_OPERATOR",
-            Say(
-                text="I am having trouble understanding. Could the operator please state the command for me?"
-            ),
-            transitions={
-                "succeeded": "REQUEST_AND_WAIT_FOR_COMMAND",
-                "aborted": "failed",
-                "canceled": "failed",
-            },
-        )
-
-        self.add_state(
-            "UNABLE_TO_UNDERSTAND",
-            Say(text="I cannot understand or do that currently."),
-            transitions={
-                "succeeded": "failed",
-                "aborted": "failed",
-                "canceled": "failed",
-            },
-        )
+    def useCommand(self, blackboard):
+        blackboard["transcribed_speech"] = self.command
+        return "succeeded"
 
     def setPrompt(self, blackboard):
         blackboard["instruction_text"] = "I am ready for your command. Please state it."
         return "succeeded"
 
+    def setConfirmPrompt(self, blackboard):
+        blackboard["command_confirmed"] = False
+        blackboard["confirm_text"] = (
+            f"I heard: {blackboard['placeholders']}. Is that correct? Please say yes or no."
+        )
+        return "succeeded"
+
+    def checkConfirmation(self, blackboard):
+        """'yes' only for a clear yes; anything else (no, unclear, silence) asks again."""
+        try:
+            answer = str(blackboard["confirmation"])
+        except Exception:
+            answer = ""
+        self.node.get_logger().info(f"Confirmation answer: '{answer}'")
+        if is_yes(answer):
+            blackboard["command_confirmed"] = True
+            return "yes"
+        return "no"
+
     def checkDispatch(self, blackboard):
         return "dispatch" if self.dispatch else "no_dispatch"
 
     def countSpeechFailure(self, blackboard):
+        if self.command:
+            return "failed"
+
         self.understand_attempts += 1
 
         if self.understand_attempts <= 3:
@@ -254,7 +329,7 @@ class GPSR_sm(yasmin.StateMachine):
 
     def checkOutcome(self, blackboard):
         steps = blackboard["steps"]
-        yasmin.YASMIN_LOG_INFO(f"{steps}")
+        # yasmin.YASMIN_LOG_INFO(f"{steps}")
 
         if len(steps) == 1 and steps[0].get("skill") == "say":
             say_text = (steps[0].get("args") or {}).get("text", "")
@@ -262,6 +337,8 @@ class GPSR_sm(yasmin.StateMachine):
                 return "no_command"
 
             if say_text == PLAN_FAILED_TOKEN:
+                if self.command:
+                    return "failed"
                 self.understand_attempts += 1
                 if self.understand_attempts <= 3:
                     return "request_rephrase"
@@ -285,7 +362,11 @@ class GPSR_sm(yasmin.StateMachine):
             announcement = ""
             if steps and steps[0].get("skill") == "say":
                 announcement = steps[0]["args"]["text"]
-            if command:
+            confirmed = (
+                "command_confirmed" in blackboard.keys()
+                and blackboard["command_confirmed"]
+            )
+            if command and not confirmed:  # already read back when confirming
                 say(self.node, f"I heard: {command}.", blackboard)
             if announcement and announcement != PLAN_FAILED_TOKEN:
                 say(self.node, announcement, blackboard)
@@ -312,17 +393,21 @@ class GPSR_sm(yasmin.StateMachine):
         return "valid"
 
 
+# GPSR Service node (seperate from State Machine)
 class GPSR_service(Node):
-
     def __init__(self, node):
         super().__init__("gpsr_service")
         self.node = node
-        self.srv = self.create_service(SetBool, "/gpsr/single_query", self.callback)
+        self.srv = self.create_service(GPSRQuery, "/gpsr/single_query", self.callback)
 
-    def callback(self, request: SetBool.Request, response: SetBool.Response):
-        self.get_logger().info(f"Incoming request: data={request.data}")
+    def callback(self, request: GPSRQuery.Request, response: GPSRQuery.Response):
+        command = request.command.data
+        self.get_logger().info(
+            f"Incoming request: command='{command or '<microphone>'}', "
+            f"dispatch_plan={request.dispatch_plan}"
+        )
 
-        sm = GPSR_sm(self.node, dispatch=request.data)
+        sm = GPSR_sm(self.node, dispatch=request.dispatch_plan, command=command)
         outcome = sm()
 
         response.success = outcome == "succeeded"
@@ -330,6 +415,7 @@ class GPSR_service(Node):
         return response
 
 
+# GPSR StateMachine node
 class GPSRNode(Node):
     def __init__(self):
         super().__init__(

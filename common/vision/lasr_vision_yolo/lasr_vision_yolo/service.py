@@ -104,6 +104,7 @@ class YOLOServiceNode:
             "~preload", ["yolo11n-seg.pt", "yolo11n.pt", "yolo11n-pose.pt"]
         )
         self.preload_param_list = self.node.get_parameter("~preload").value
+
         for model in self.preload_param_list:
             self._maybe_load_model(model)
 

@@ -60,10 +60,12 @@ Output schema:
 
 RULES:
 - selected_skills contains ONLY the skill names (e.g. "find_object", "go_to_location"), never arguments or signatures (never "find_object(apple, kitchen)").
-- can_do=false ONLY when NO skill matches the kind of action (e.g. cooking, flying).
+- can_do=false when NO skill matches the kind of action (e.g. cooking, flying).
+- can_do=false when the command is garbled or does not make sense as an instruction (a speech recognition error): no clear action, or words that do not fit together. Never invent a meaning. A single misheard word in an otherwise clear command is fine (e.g. "export" for "escort").
 - pick_up and place_object are ONLY for inanimate objects. If the command explicitly asks to physically pick up or place a PERSON as if they were an object (e.g. "pick up the person", "put the person on the sofa"), set can_do=false. Moving, escorting, transporting, or taking a person to a location is guide_person — never can_do=false.
 - Missing locations/objects/people are NOT a reason for can_do=false — the planner handles those and manages the different cases.
 - Any question, greeting, or request for information: can_do=true, selected_skills=["say"].
+- If the command involves delivering an object to a specific, named person, you MUST include "find_person" before "give_to_person" in the selected skills.
 - If the result of a skill must be reported back to the operator (count, name, description, property), always include "say" in selected_skills.
 - If the command involves bringing/fetching/delivering an object TO a person (including "me", or a named person), use "give_to_person" as the final delivery skill, NOT "place_object". Use "place_object" only when placing at a location with no person recipient.
 - get_person_info is ONLY for learning information ABOUT a person (their name, age, pose, gesture). If the command is about saying or reporting something TO a person, use find_person + say instead — never get_person_info.
@@ -71,8 +73,9 @@ RULES:
   - find_person: "meet", "locate" (a person), "look for" (a person), "contact", "get to know", "get acquainted with"
   - find_object: "locate" (an object), "look for" (an object), "fetch", "grasp"
   - pick_up: "take", "get", "grasp", "fetch", "pick up"
-  - guide_person: "escort", "lead", "accompany", "take" (a person somewhere)
-  - follow_person: "follow", "accompany" (behind someone)
+  - guide_person: "guide", "escort", "lead", "take" (a person somewhere) — the ROBOT goes first and the person walks behind it
+  - follow_person: ONLY when the command literally says "follow" — the person goes first and the robot walks behind
+  - "guide", "escort" and "lead" ALWAYS mean guide_person, NEVER follow_person.
   - say: "tell", "talk", "greet", "salute", "say hello to", "introduce yourself to", "answer", "describe"
 
 EXAMPLES:
@@ -181,6 +184,12 @@ JSON: {{"can_do": true, "reason": "answer with known info", "selected_skills": [
 Command: introduce yourself
 JSON: {{"can_do": true, "reason": "just speak", "selected_skills": ["say"]}}
 
+Command: the table and bring of the was at the
+JSON: {{"can_do": false, "reason": "garbled, no clear instruction", "selected_skills": []}}
+
+Command: go to the dining and the spoon it hello the
+JSON: {{"can_do": false, "reason": "garbled, words do not form an instruction", "selected_skills": []}}
+
 Command: answer the door
 JSON: {{"can_do": false, "reason": "no skill for answering a door", "selected_skills": []}}
 
@@ -211,6 +220,7 @@ DEPENDENCY RULES (apply all):
 7. Never remove a skill from the input list — only add missing dependencies.
 8. Keep skill names exactly as given (bare names, no arguments).
 9. Any plan that picks up an object must end with either give_to_person (if delivering to a person) or place_object (if placing at a location) — never leave the object undelivered.  
+10. give_to_person directed at a named person requires find_person before it — if find_person is missing, add it.
 
 Output schema:
 {{
@@ -239,7 +249,7 @@ RULES:
 - Known locations are ONLY: {locations}. Any place not in this list is unknown — the robot cannot navigate there.
 - FIRST check every room/place mentioned in the command. If ANY of them is NOT in known locations: output ONLY a single say step refusing. Do not plan any other steps.
 - Only after confirming all locations are known: use ALL selected skills in the plan.
-- place_object MUST only target a placeable location (from: {placement_locations}). Never place objects at navigation-only locations such as entrance, exit, sink, refrigerator, kitchen trash bin, or coat rack.
+- place_object MUST only target a placeable location (from: {placement_locations}). Never place objects at any location that is not in that list (e.g. navigation-only locations such as doors or the instruction point).
 - The known objects list shows each object's typical location as "name (category at sub-location in room)". This is a default only. If the command explicitly states where to find the object, ALWAYS use the command's stated location — never override it with the default. If the command does not state a location, use the default from the known objects list.
 - When navigating to find an object at a sub-location, always go to the parent room first: go_to_location(room) → go_to_location(sub-location) → find_object.
 - Fill args from the command and known world.
@@ -248,6 +258,8 @@ RULES:
 - If the plan is a single say step (e.g. answering a question), the text MUST be a direct factual answer using ONLY information from General knowledge above. Do not invent facts. The answer must be specific and complete — never vague or generic. If the answer cannot be found in the general knowledge, output a say step saying "I'm sorry, I don't have that information."
 - If the command involves bringing/fetching/delivering an object TO a person (including "me", "the operator", or a named person), the final step MUST be give_to_person, NOT place_object. place_object is only for placing objects at a location with no person recipient.
 - get_person_info is ONLY for learning information ABOUT a person. If the command is about saying something TO a person, use find_person then say — never get_person_info.
+- When delivering an object to a named person, you MUST generate a find_person step immediately before the give_to_person step.
+- Do not hallucinate or invent arguments. If a command involves interacting with an unnamed person (e.g., "a lying person"), omit the "name" argument entirely. Never default to using "operator" for guide_person unless the operator is explicitly requested.
 
 Skills available for this command:
 {selected_skill_lines}
@@ -471,6 +483,7 @@ OUTPUT SCHEMA (cannot do):
 RULES:
 - can_do=false ONLY when no skill matches the action type (e.g. cooking, flying, answering a door). Missing locations/objects/people are NOT a reason.
 - pick_up and place_object are for inanimate objects only. If the command asks to physically pick up a PERSON as an object, set can_do=false. Moving/escorting/transporting a person uses guide_person.
+- "guide", "escort" and "lead" a person ALWAYS use guide_person (the robot leads) — NEVER follow_person. follow_person is only for commands that say "follow".
 - NEVER output a refusal as steps. If you cannot satisfy the command for any reason, always set can_do=false — never generate say steps that explain why you cannot do something.
 - Known locations are ONLY: {locations}. If ANY location in the command is NOT in this list, output a single say step refusing (unknown location).
 - place_object MUST only target a placeable location ({placement_locations}). If the target is not placeable, output a single say step refusing.
