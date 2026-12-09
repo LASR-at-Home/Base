@@ -103,6 +103,59 @@ ros2 launch lasr_person_following person_following.launch.py   # tracker + manag
 Needs the YOLO service (`lasr_vision_yolo service_launch.xml`) and Nav2. `HRI.launch.py`
 and `skills follow_person.launch.py` include it.
 
+### Launch files
+
+| Launch file | Description |
+|---|---|
+| `person_following.launch.py` | Starts `person_tracker` and `follow_manager`. |
+| `follow_test.launch.py` | `person_following.launch.py` with `use_sim_time:=true`, plus `follow_driver` (a minimal stand-in for `FollowPerson` used by the simulation tests). |
+
+`person_following.launch.py` arguments:
+
+| Argument | Default | Description |
+|---|---|---|
+| `use_sim_time` | `false` | Use simulated time. |
+| `follow_distance` | `1.0` | m to keep behind the host. |
+| `camera_latency` | `0.0` | s between image capture and its stamp. |
+| `head_tracking` | `true` | Point the head at the host. |
+| `follow_max_speed` | `0.7` | m/s, Nav2 speed limit while following. |
+
+### All parameters
+
+`person_tracker`:
+
+| Parameter | Default |
+|---|---|
+| `image_topic` / `depth_topic` / `camera_info_topic` | `/head_front_camera/rgb/image_raw` / `/head_front_camera/depth/image_raw` / `/head_front_camera/depth/camera_info` |
+| `yolo_service` | `/yolo/detect3d` |
+| `model`, `confidence` | `yolo11n-seg.pt`, `0.45` |
+| `fixed_frame`, `robot_frame` | `odom`, `base_footprint` |
+| `max_range`, `lock_max_range` | `7.0`, `3.0` (m) |
+| `min_centroid_z`, `max_centroid_z` | `0.3`, `1.6` (m; detections outside are ignored) |
+| `surface_offset` | `0.12` (m) |
+| `head_tracking`, `head_rate`, `head_target_z`, `head_deadband_deg`, `head_lookahead` | `true`, `5.0` Hz, `1.1` m, `4.0`°, `0.3` s |
+| `max_detection_rate` | `15.0` Hz |
+| `start_enabled` | `false` |
+| `stationary_time` | `4.0` s |
+| `camera_latency` | `0.0` s |
+
+`follow_manager`:
+
+| Parameter | Default |
+|---|---|
+| `host_state_topic` | `/person_tracker/host_state` |
+| `frame`, `planner_frame`, `robot_frame` | `odom`, `map`, `base_footprint` |
+| `follow_distance`, `min_distance` | `1.0`, `0.8` (m) |
+| `moving_speed` | `0.25` m/s (host counts as walking above this) |
+| `lookahead` | `2.0` s |
+| `face_tolerance` | `0.35` rad |
+| `goal_rate`, `goal_min_move`, `goal_min_turn` | `2.0` Hz, `0.2` m, `0.3` rad |
+| `rate` | `10.0` Hz |
+| `follow_max_speed` | `0.7` m/s |
+| `controller_node`, `controller_speed_params` | `/controller_server`, `["FollowPath.max_vel_x", "FollowPath.max_speed_xy"]` |
+| `smoother_node`, `smoother_speed_param` | `/velocity_smoother`, `max_velocity` |
+| `recovery_actions` | `["/spin", "/backup", "/wait"]` |
+
 ## On the robot: Nav2 speed
 `follow_manager` raises the controller's `max_vel_x`/`max_speed_xy` and the velocity
 smoother's `max_velocity` to `follow_max_speed` while following, and restores them after
@@ -128,6 +181,9 @@ FOLLOW_ARGS="follow_distance:=1.2" ./run_sim_tests.sh d12   # launch options und
 export SIM_MAX_SPEED=1.0; ./start_sim_stack.sh; FOLLOW_ARGS="follow_max_speed:=1.0" ./run_sim_tests.sh fast
 ```
 Results (summary, CSV, plot) land in `$OUT` (default `/tmp/follow_eval`).
+
+> `start_sim_stack.sh` launches `simulation nav.launch.py`, which currently fails to load
+> (see the `simulation` README), so these tests do not run until that is fixed.
 
 * `scripted_person`: a person model (laser-visible) walks a scenario in
   `config/scenarios/` (S1 basic, S2 turns, S3 stop-and-go, S4 crossing distractor,

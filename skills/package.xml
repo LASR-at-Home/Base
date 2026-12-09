@@ -3,7 +3,7 @@
 <package format="3">
     <name>skills</name>
     <version>0.0.0</version>
-    <description>The skills package</description>
+    <description>Reusable YASMIN states and state machines (speech, navigation, vision, manipulation) for LASR tasks.</description>
     <maintainer email="maayan.armony@gmail.com">maayan</maintainer>
     <license>MIT</license>
 

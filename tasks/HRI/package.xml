@@ -3,7 +3,7 @@
 <package format="3">
   <name>HRI</name>
   <version>0.0.0</version>
-  <description>HRI task</description>
+  <description>RoboCup@Home HRI (receptionist) task state machine.</description>
   <maintainer email="yaralkhelaiwi@gmail.com">yara</maintainer>
   <license>MIT</license>
 

@@ -2,7 +2,7 @@
 
 Gesture detection service. People are classified from 2D pose keypoints, and depth is only used to locate them, so it also works with an RGB-only camera.
 
-It depends on the [`lasr_vision_yolo`](../lasr_vision_yolo/README.md) service being up: `/yolo/detect_pose` for classification and `/yolo/detect3d_pose` for locations (model `yolo11n-pose.pt`).
+It depends on the `lasr_vision_yolo` service being up: `/yolo/detect_pose` for classification and `/yolo/detect3d_pose` for locations (model `yolo11n-pose.pt`).
 
 ## Service
 
@@ -23,7 +23,7 @@ Response: `locations`, one `PointStamped` per person making the gesture. It is e
 
 ## Gestures
 
-Static (decided from a single frame): `raising_left_arm`, `raising_right_arm`, `pointing_left`, `pointing_right`, `lying_down`, `sitting`
+Static (decided from a single frame): `raising_left_arm`, `raising_right_arm`, `pointing_left`, `pointing_right`, `lying_down`, `sitting`, `standing`
 
 Dynamic (needs several frames): `waving`
 
@@ -32,7 +32,7 @@ Dynamic (needs several frames): `waving`
 ## Running
 
 ```bash
-ros2 launch lasr_vision_yolo service_launch.xml preload:="['yolo11n-pose.pt']"   # sim:=True in simulation
+ros2 launch lasr_vision_yolo service_launch.xml preload:="['yolo11n-pose.pt']"
 ros2 launch lasr_vision_gesture gesture_service.launch.xml
 ```
 
@@ -68,4 +68,12 @@ DetectGesture(
     target_frame="map",
     timeout=5.0,
 )
+```
+
+## Tests
+
+`test/test_gestures.py` tests the classifiers on hand-made keypoints, without ROS:
+
+```bash
+python3 -m pytest test/test_gestures.py
 ```

@@ -5,6 +5,9 @@
 2. Run `ros2 pkg create --build-type ament_python <package_name>`
     - Use `--build-type ament_cmake`instead for C++ packages or interface packages
 3. Add virtual environment support for your package (refer to: [venv guide](ament_virtualenv_guide.md)) 
+4. Add API documentation support: run `rosdoc2 default_config --package-path <package_path>` (or copy the
+   `rosdoc2.yaml` of a similar package), add `<rosdoc2>rosdoc2.yaml</rosdoc2>` to the `<export>` section of
+   `package.xml`, and write a `README.md` (see [Building API documentation](#building-api-documentation-rosdoc2))
 
 
 ## Supporting Documentation

@@ -3,7 +3,7 @@
 <package format="3">
   <name>pick_and_place</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>RoboCup@Home Pick and Place (storing groceries) task state machine.</description>
   <maintainer email="yaralkhelaiwi@gmail.com">yara</maintainer>
   <license>TODO: License declaration</license>
 

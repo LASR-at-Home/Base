@@ -18,7 +18,7 @@ This package depends on the following ROS packages:
 - lasr_speech_recognition_interfaces (for the `RecordAudio` service)
 - ament_virtualenv (build)
 
-Python dependencies (see [requirements.in](requirements.in)):
+Python dependencies (see `requirements.in`):
 
 - [sounddevice](https://pypi.org/project/sounddevice) – audio capture (requires PortAudio, `libportaudio2`)
 - [silero-vad](https://pypi.org/project/silero-vad) – voice activity detection for phrase recording
