@@ -1031,65 +1031,6 @@
       <self_collide>0</self_collide>
       <pose>5.531 -3.327 0 1.573 0.004 -3.071</pose>
     </model>
-    <model name='sitting_0'>
-      <static>1</static>
-      <link name='link'>
-        <collision name='collision'>
-          <geometry>
-            <box>
-              <size>0.6 0.6 1.2</size>
-            </box>
-          </geometry>
-          <pose>0 0 0.6 0 -0 0</pose>
-          <surface>
-            <friction>
-              <ode/>
-              <torsional>
-                <ode/>
-              </torsional>
-            </friction>
-            <bounce/>
-            <contact>
-              <ode/>
-            </contact>
-          </surface>
-          <max_contacts>10</max_contacts>
-        </collision>
-        <visual name='visual'>
-          <geometry>
-            <mesh>
-              <uri>file:///root/exchange/src/robot_factory/models/sitting/meshes/sitting.dae</uri>
-              <scale>0.01 0.01 0.01</scale>
-            </mesh>
-          </geometry>
-          <material>
-            <diffuse>1 1 1 1</diffuse>
-            <specular>0.2 0.2 0.2 1</specular>
-            <pbr>
-              <metal>
-                <albedo_map>file:///root/exchange/src/robot_factory/models/sitting/Ch21_1001_Diffuse.png</albedo_map>
-              </metal>
-            </pbr>
-          </material>
-        </visual>
-        <inertial>
-          <mass>70</mass>
-          <inertia>
-            <ixx>1</ixx>
-            <ixy>0</ixy>
-            <ixz>0</ixz>
-            <iyy>1</iyy>
-            <iyz>0</iyz>
-            <izz>1</izz>
-          </inertia>
-        </inertial>
-        <enable_wind>0</enable_wind>
-        <self_collide>0</self_collide>
-        <kinematic>0</kinematic>
-      </link>
-      <self_collide>0</self_collide>
-      <pose>7.032 1.71 0 0 -0 0</pose>
-    </model>
     <model name='wall_west_m_clone'>
       <static>1</static>
       <pose>10 2 1.25 0 -0 0</pose>
@@ -1530,7 +1471,7 @@
           <geometry>
             <mesh>
               <scale>1 1 1</scale>
-              <uri>/home/aldrich/.ignition/fuel/fuel.ignitionrobotics.org/openrobotics/models/oven/1/meshes/oven.dae</uri>
+              <uri>https://fuel.ignitionrobotics.org/1.0/openrobotics/models/oven/1/files/meshes/oven.dae</uri>
               <submesh>
                 <name>Oven</name>
                 <center>0</center>
@@ -1554,7 +1495,7 @@
           <geometry>
             <mesh>
               <scale>1 1 1</scale>
-              <uri>/home/aldrich/.ignition/fuel/fuel.ignitionrobotics.org/openrobotics/models/oven/1/meshes/oven.dae</uri>
+              <uri>https://fuel.ignitionrobotics.org/1.0/openrobotics/models/oven/1/files/meshes/oven.dae</uri>
               <submesh>
                 <name>Glass</name>
                 <center>0</center>
@@ -2680,7 +2621,7 @@
         <gravity>1</gravity>
         <enable_wind>0</enable_wind>
       </link>
-      <pose>11 0 0 0 -0 -3.14119</pose>
+      <pose>10.1175 0.881564 0 0 -0 1.57275</pose>
     </model>
     <model name='floor_lamp'>
       <static>1</static>
@@ -3008,16 +2949,6 @@
           <wrench>0 0 -2.4525 0 -0 0</wrench>
         </link>
       </model>
-      <model name='sitting_0'>
-        <pose>7.032 1.71 0 0 -0 0</pose>
-        <scale>1 1 1</scale>
-        <link name='link'>
-          <pose>7.032 1.71 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-      </model>
       <model name='sitting_clone'>
         <pose>5.531 -3.327 0 1.573 0.004 -3.071</pose>
         <scale>1 1 1</scale>
@@ -3305,7 +3236,7 @@
         <enable_wind>0</enable_wind>
         <kinematic>0</kinematic>
       </link>
-      <pose>7.5545 -3.19227 0 0 -0 0</pose>
+      <pose>7.5408 -3.28396 0.00253 1e-06 -9e-06 1.57231</pose>
     </model>
     <model name='table'>
       <static>1</static>
@@ -3502,7 +3433,7 @@
         <gravity>1</gravity>
         <enable_wind>0</enable_wind>
       </link>
-      <pose>8.85562 -2.48393 0 0 -0 0</pose>
+      <pose>9.29826 -3.41346 0 0 -0 0</pose>
     </model>
   </world>
 </sdf>
