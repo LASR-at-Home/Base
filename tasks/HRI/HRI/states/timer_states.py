@@ -42,7 +42,7 @@ class StopTimer(yasmin.State):
             yasmin.YASMIN_LOG_INFO("Timer stopped. Duration: {}".format(duration))
             mins, secs = divmod(duration, 60)
             blackboard["time_text"] = (
-                f"Receptionist took {int(mins)} minutes and {int(secs)} seconds to complete the task."
+                f"H R I took {int(mins)} minutes and {int(secs)} seconds to complete."
             )
             blackboard["duration"] = duration
             return "succeeded"

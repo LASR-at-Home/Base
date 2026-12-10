@@ -3,7 +3,7 @@
 <package format="3">
   <name>lasr_vision_reid</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>Face re-identification services (DeepFace) to learn and recognise people by name.</description>
   <maintainer email="fadimostefai@gmail.com">fadi-mostefai</maintainer>
   <license>MIT</license>
 
@@ -16,6 +16,7 @@
 
   <export>
     <build_type>ament_python</build_type>
+    <rosdoc2>rosdoc2.yaml</rosdoc2>
     <pip_requirements>requirements.txt</pip_requirements>
   </export>
 </package>

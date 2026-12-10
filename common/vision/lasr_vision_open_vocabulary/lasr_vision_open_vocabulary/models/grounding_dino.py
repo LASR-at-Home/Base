@@ -15,12 +15,15 @@ class GroundingDinoDetector(BaseDetector):
 
     def __init__(self, device: str = "cuda", weights_path: str = ""):
         self.device = device
+        if weights_path and not os.path.isdir(weights_path):
+            # Missing local folder: use the HuggingFace model (default cache, downloaded once)
+            print(
+                f"Grounding DINO weights path not found: {weights_path}, "
+                f"using {self.MODEL_ID} from the HuggingFace cache"
+            )
+            weights_path = ""
         model_id = weights_path or self.MODEL_ID
         local_only = bool(weights_path)
-        if weights_path and not os.path.isdir(weights_path):
-            raise FileNotFoundError(
-                f"Grounding DINO weights path not found: {weights_path}"
-            )
         self.processor = AutoProcessor.from_pretrained(
             model_id, local_files_only=local_only
         )

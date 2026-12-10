@@ -151,3 +151,6 @@ common/vision/lasr_vision_open_vocabulary/models/*
 common/vision/lasr_vision_open_vocabulary/yolo*.pt
 yolo*.pt
 tasks/doing_laundry/doing_laundry/weights/groundingdino_swint_ogc.pth
+
+# rosdoc2 output
+docs_output/

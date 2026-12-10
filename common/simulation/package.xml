@@ -3,7 +3,7 @@
 <package format="3">
   <name>simulation</name>
   <version>0.1.0</version>
-  <description>Launch files and worlds: Tiago</description>
+  <description>Gazebo house world, map and Nav2 launch files for simulating TIAGo.</description>
   <maintainer email="brienza@diag.uniroma1.it">Michele Brienza</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

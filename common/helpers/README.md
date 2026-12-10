@@ -1,9 +1,8 @@
 # Helpers
-This is a utility folder containing various supporting packages
 
- - cv2_img: OpenCV and image processing helpers
+Utility packages used by other LASR packages.
 
- - Interfaces package
----
-### *Additional notes:*
-*This package requires additonal review as it may have been abandoned.*
+## Packages
+
+- `cv2_img`: conversions between `sensor_msgs/Image`, OpenCV and Pillow images, and mask cropping.
+- `lasr_helper_interfaces`: the `TransformPoint` service definition (currently not served by any node).

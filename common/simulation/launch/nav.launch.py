@@ -14,7 +14,6 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 
-
 def generate_launch_description():
     pkg_sim = get_package_share_directory("simulation")
     nav_params = os.path.join(pkg_sim, "config", "nav2_params_scan_raw.yaml")

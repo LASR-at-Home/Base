@@ -1,0 +1,19 @@
+## rosdoc2 configuration for restaurant.
+## Build with: rosdoc2 build --package-path tasks/restaurant
+type: 'rosdoc2 config'
+version: 1
+
+---
+
+settings:
+    generate_package_index: true
+    ## Location of the Python sources, relative to this package's package.xml.
+    python_source: 'restaurant'
+    always_run_doxygen: false
+    always_run_sphinx_apidoc: false
+
+builders:
+    - sphinx: {
+        name: 'restaurant',
+        output_dir: ''
+    }

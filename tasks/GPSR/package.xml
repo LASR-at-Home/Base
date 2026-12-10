@@ -13,7 +13,10 @@
   <depend>simulation</depend>
   <depend>lasr_speech_recognition_interfaces</depend>
   <depend>lasr_speech_recognition_whisper</depend>
-  <depend>robot_ui</depend>
+  <depend>microphone</depend>
+  <depend>lasr_helper_interfaces</depend>
+  <depend>lasr_vision_open_vocabulary</depend>
+  <depend>visualization_msgs</depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
@@ -26,6 +29,7 @@
   <build_depend>ament_virtualenv</build_depend>
   <export>
     <build_type>ament_python</build_type>
+    <rosdoc2>rosdoc2.yaml</rosdoc2>
     <pip_requirements>requirements.txt</pip_requirements>
   </export>
 </package>

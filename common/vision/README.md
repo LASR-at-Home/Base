@@ -1,5 +1,5 @@
 # Vision
-This folder contains vision packages which provides yolo based services.
+This folder contains the vision packages: YOLO detection and pose estimation, open-vocabulary detection, face re-identification, eye tracking and a VLM. Each package has its own README with full details.
 
 ## lasr_vision_interfaces
 This package containes `msg`, `srv`, and `action` definitions for custom vision components.
@@ -29,7 +29,7 @@ This is a core package providing YOLO-based item and pose detection services.
     - 3D detection markers per-model: `/yolo/detect3d/<model>` (Marker)
     - Pose 3D markers: `/yolo/pose3d/<model>` (MarkerArray)
 ### Notes
- - For use in simulation disable the dept conversion by commenting out the `/ 1000.0` in the service node.
+ - `detect3d` reads `uint16` depth images as millimetres and float images as metres, so it works on the robot and in simulation. `detect3d_pose` still assumes millimetres.
 
 ## lasr_vision_open_vocabulary
 This is a Open-vocabulary detection node wrapping models like Grounding DINO and YOLO-World; optional SAM segmentation support.
@@ -66,8 +66,17 @@ This is a action server that tracks eyes and commands head controllers to look a
   - Action:
     - `EyeTracker` — `/lasr_vision_eye_tracker/track_eyes`
 ### Notes:
-  - Requires head controller internal package 
+  - Needs `/yolo/detect3d_pose`, `/amcl_pose` and the head controller (`/head_controller/point_head_action`, `/head_controller/follow_joint_trajectory`).
 
+
+## lasr_vision_gesture
+Gesture detection from 2D pose keypoints, with 3D locations from depth.
+### What it provides:
+  - Service:
+    - `DetectGesture` — `/gesture/detect`
+  - Gestures: `waving`, `raising_left_arm`, `raising_right_arm`, `pointing_left`, `pointing_right`, `lying_down`, `sitting`, `standing`.
+### Notes
+  - Needs `/yolo/detect_pose` and `/yolo/detect3d_pose` (`yolo11n-pose.pt`).
 
 ## lasr_vlm
 This is a Visual Language Model package to describe people and return attributes via a service.

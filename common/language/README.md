@@ -1,6 +1,6 @@
 # Language
 
-This folder provides sentence processing and utilities through LLM model inference on ollama
+This folder provides sentence processing and utilities through LLM inference on Ollama (model `qwen2.5:3b`).
 
 ## Packages
 

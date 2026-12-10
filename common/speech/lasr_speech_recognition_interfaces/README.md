@@ -1,52 +1,36 @@
 # lasr_speech_recognition_interfaces
 
-Common messages used for speech recognition
+Message, service and action definitions for LASR speech recognition. This package contains
+no code.
 
-This package is maintained by:
+Maintainer: Maayan Armony (<maayan.armony@gmail.com>)
 
-- [Maayan Armony](mailto:maayan.armony@gmail.com)
+## Overview
 
-## Prerequisites
+| Interface | Kind | Served by | Used by |
+|---|---|---|---|
+| `RecordAudio` | service | `microphone` on `/microphone/record` | `lasr_speech_recognition_whisper`, the `DetectDoorbell` skill |
+| `TranscribeSpeech` | action | `lasr_speech_recognition_whisper` on `/transcribe_speech` | the `Listen` / `AskAndListen` skills |
+| `Transcription` | message | — | not currently used |
 
-This package depends on the following ROS packages:
+## Messages
 
-- colcon (buildtool)
-- message_generation (build)
-- message_runtime (exec)
-
-## Usage
-
-Ask the package maintainer to write a `doc/USAGE.md` for their package!
-
-## Example
-
-Ask the package maintainer to write a `doc/EXAMPLE.md` for their package!
-
-## Technical Overview
-
-Ask the package maintainer to write a `doc/TECHNICAL.md` for their package!
-
-## ROS Definitions
-
-### Launch Files
-
-This package has no launch files.
-
-### Messages
-
-#### `Transcription`
+### `Transcription`
 
 |  Field   |  Type  | Description |
 |:--------:|:------:|-------------|
-|  phrase  | string |             |
-| finished |  bool  |             |
+| `phrase` | string | Transcribed text. |
+| `finished` | bool | Whether the phrase is complete. |
 
-### Services
+No node in this repository currently publishes it; the Whisper server publishes plain
+`std_msgs/String` on `/live_speech_transcription` instead.
 
-#### `RecordAudio`
+## Services
 
-Served by the `microphone` node on `/microphone/record`. See the
-[microphone README](../../microphone/README.md) for details.
+### `RecordAudio`
+
+Served by the `microphone` node on `/microphone/record`. See the `microphone` package
+README for details.
 
 | Request field     | Type    | Description                                                              |
 |-------------------|---------|--------------------------------------------------------------------------|
@@ -62,9 +46,9 @@ Served by the `microphone` node on `/microphone/record`. See the
 | `samples`      | float32[] | Mono samples in [-1, 1].                                       |
 | `sample_rate`  | uint32    | Sample rate of `samples` (16000).                              |
 
-### Actions
+## Actions
 
-#### `TranscribeSpeech`
+### `TranscribeSpeech`
 
 Served by `lasr_speech_recognition_whisper` on `/transcribe_speech`.
 
@@ -76,3 +60,19 @@ Served by `lasr_speech_recognition_whisper` on `/transcribe_speech`.
 | Result field | Type   | Description                                      |
 |--------------|--------|--------------------------------------------------|
 | `sequence`   | string | Transcribed phrase, or `""` if nothing was heard. |
+
+| Feedback field | Type   | Description |
+|----------------|--------|-------------|
+| `sequence`     | string | Defined for partial transcriptions; the current server does not publish feedback. |
+
+## Usage
+
+```python
+from lasr_speech_recognition_interfaces.action import TranscribeSpeech
+from lasr_speech_recognition_interfaces.srv import RecordAudio
+```
+
+```bash
+ros2 action send_goal /transcribe_speech \
+  lasr_speech_recognition_interfaces/action/TranscribeSpeech "{max_phrase_limit: 0.0}"
+```
