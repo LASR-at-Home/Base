@@ -11,6 +11,31 @@ imported directly:
 from lasr_skills import Say, GoToLocation, Detect3D
 ```
 
+A small state machine chaining three skills:
+
+```python
+import yasmin
+from lasr_skills import Say, PlayMotion, SafeGoToLocation
+
+sm = yasmin.StateMachine(outcomes=["succeeded", "failed"])
+sm.add_state(
+    "SAY_HELLO",
+    Say(text="Hello"),
+    transitions={"succeeded": "LOOK", "aborted": "failed", "canceled": "failed"},
+)
+sm.add_state(
+    "LOOK",
+    PlayMotion("look_left"),
+    transitions={"succeeded": "GO", "aborted": "failed", "canceled": "failed"},
+)
+sm.add_state(
+    "GO",
+    SafeGoToLocation(location_param="start_pose"),
+    transitions={"succeeded": "succeeded", "failed": "failed"},
+)
+outcome = sm()
+```
+
 ## Overview
 
 | Skill | Type | Outcomes | What it does |
@@ -181,26 +206,13 @@ microphone service is unavailable)
 **Requires:** the `microphone` node to be running (`/microphone/record` service).
 
 ```python
-import yasmin
-from lasr_skills import Say, PlayMotion, SafeGoToLocation
+from lasr_skills import DetectDoorbell
 
-sm = yasmin.StateMachine(outcomes=["succeeded", "failed"])
 sm.add_state(
-    "SAY_HELLO",
-    Say(text="Hello"),
-    transitions={"succeeded": "LOOK", "aborted": "failed", "canceled": "failed"},
+    "WAIT_FOR_DOORBELL",
+    DetectDoorbell(),
+    transitions={"succeeded": "ASK_OPEN_DOOR", "failed": "SAY_MISSED_DOORBELL"},
 )
-sm.add_state(
-    "LOOK",
-    PlayMotion("look_left"),
-    transitions={"succeeded": "GO", "aborted": "failed", "canceled": "failed"},
-)
-sm.add_state(
-    "GO",
-    SafeGoToLocation(location_param="start_pose"),
-    transitions={"succeeded": "succeeded", "failed": "failed"},
-)
-outcome = sm()
 ```
 
 Run it on its own (with `ros2 run microphone mic` running):

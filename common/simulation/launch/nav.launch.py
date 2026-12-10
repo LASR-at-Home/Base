@@ -7,30 +7,38 @@ from launch.actions import (
     DeclareLaunchArgument,
     ExecuteProcess,
     IncludeLaunchDescription,
+    OpaqueFunction,
     RegisterEventHandler,
 )
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
-def generate_launch_description():
+# Start pose (x, y, yaw) of TIAGo in each world, and whether it is teleported there.
+# tiago_gazebo always spawns TIAGo at the Gazebo world origin.
+# - robocup: the map was built in the Gazebo world frame, so TIAGo is teleported to the
+#   start pose and AMCL is given the same pose. Needs the world's gazebo_ros_state plugin.
+# - house: TIAGo stays at the world origin, which is this pose in the house map
+#   (lasr_person_following's sim tests rely on it as map <- world).
+START_POSES = {
+    "robocup": {"pose": (2.37254, -0.9725, -0.1406), "teleport": True},
+    "house": {"pose": (9.151, -6.340, 2.204), "teleport": False},
+}
+
+
+def launch_setup(context):
     pkg_sim = get_package_share_directory("simulation")
-    nav_params = os.path.join(pkg_sim, "config", "nav2_params_scan_raw.yaml")
+    world = LaunchConfiguration("world").perform(context)
+    nav_params = LaunchConfiguration("nav_params").perform(context)
     sim_time = {"use_sim_time": True}
 
-    # Start pose in the map frame. The map was built in the Gazebo world frame, so
-    # this is also where TIAGo is teleported to (tiago_gazebo spawns it at 0, 0).
-    x, y, yaw = 2.37254, -0.9725, -0.1406
+    if world not in START_POSES:
+        raise RuntimeError(
+            f"nav.launch.py: unknown world '{world}', expected one of {list(START_POSES)}"
+        )
+    (x, y, yaw), teleport = START_POSES[world]["pose"], START_POSES[world]["teleport"]
     qz, qw = round(math.sin(yaw / 2), 6), round(math.cos(yaw / 2), 6)
-
-    # world:=<name> loads worlds/<name>.world and the matching maps/<name>.yaml
-    world_arg = DeclareLaunchArgument(
-        "world",
-        default_value="robocup",
-        description="World and map name in worlds/ and maps/ without extension (robocup or house)",
-    )
-    world = LaunchConfiguration("world")
 
     # 1. The simulation: Gazebo, TIAGo and MoveIt
     sim = IncludeLaunchDescription(
@@ -78,7 +86,7 @@ def generate_launch_description():
             name="map_server",
             output="screen",
             parameters=[
-                {"yaml_filename": PathJoinSubstitution([pkg_sim, "maps", [world, ".yaml"]])},
+                {"yaml_filename": os.path.join(pkg_sim, "maps", f"{world}.yaml")},
                 sim_time,
             ],
         ),
@@ -144,7 +152,7 @@ def generate_launch_description():
         output="screen",
     )
 
-    # 5. Give AMCL the same pose once it is active
+    # 5. Give AMCL the start pose once it is active
     initial_pose = ExecuteProcess(
         cmd=[
             "bash",
@@ -156,20 +164,43 @@ def generate_launch_description():
         output="screen",
     )
 
-    # sim -> sim_ready -> place_robot -> navigation (4) + initial_pose (5)
-    return LaunchDescription(
-        [
-            world_arg,
-            sim,
-            sim_ready,
+    # sim -> sim_ready -> [place_robot] -> navigation (4) + initial_pose (5)
+    start_nav = [*localisation, *navigation, rviz, initial_pose]
+    if teleport:
+        chain = [
             RegisterEventHandler(
                 OnProcessExit(target_action=sim_ready, on_exit=[place_robot])
             ),
             RegisterEventHandler(
-                OnProcessExit(
-                    target_action=place_robot,
-                    on_exit=[*localisation, *navigation, rviz, initial_pose],
-                )
+                OnProcessExit(target_action=place_robot, on_exit=start_nav)
             ),
+        ]
+    else:
+        chain = [
+            RegisterEventHandler(
+                OnProcessExit(target_action=sim_ready, on_exit=start_nav)
+            ),
+        ]
+    return [sim, sim_ready, *chain]
+
+
+def generate_launch_description():
+    pkg_sim = get_package_share_directory("simulation")
+    return LaunchDescription(
+        [
+            # world:=<name> loads worlds/<name>.world and the matching maps/<name>.yaml
+            DeclareLaunchArgument(
+                "world",
+                default_value="robocup",
+                description="World and map name in worlds/ and maps/ without extension (robocup or house)",
+            ),
+            DeclareLaunchArgument(
+                "nav_params",
+                default_value=os.path.join(
+                    pkg_sim, "config", "nav2_params_scan_raw.yaml"
+                ),
+                description="Nav2 / AMCL parameter file",
+            ),
+            OpaqueFunction(function=launch_setup),
         ]
     )

@@ -54,7 +54,11 @@ def save(output_path, locations):
 def main():
     parser = argparse.ArgumentParser(description="Label locations on the map")
     parser.add_argument("--output", default=str(MAP_DIR / "locations.yaml"))
-    parser.add_argument("--map", default="robocup", help="map name in this folder, e.g. robocup or house")
+    parser.add_argument(
+        "--map",
+        default="robocup",
+        help="map name in this folder, e.g. robocup or house",
+    )
     args = parser.parse_args()
 
     global MAP_IMAGE, MAP_YAML

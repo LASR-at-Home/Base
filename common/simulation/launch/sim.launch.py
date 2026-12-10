@@ -71,7 +71,9 @@ def generate_launch_description():
     move_group = GroupAction(
         [
             SetParameter("capabilities", "move_group/ExecuteTaskSolutionCapability"),
-            include("tiago_moveit_config", "move_group.launch.py", {"use_sim_time": "True"}),
+            include(
+                "tiago_moveit_config", "move_group.launch.py", {"use_sim_time": "True"}
+            ),
         ],
         scoped=True,
     )

@@ -28,7 +28,7 @@ $APPTAINER bash -c "$ROS_SETUP; ros2 daemon stop" > /dev/null 2>&1
 sleep 3
 
 cd "$WS"
-nohup $APPTAINER bash -c "$ROS_SETUP; ros2 launch simulation nav.launch.py gzclient:=False nav_params:=$FAST_NAV_PARAMS" > "$OUT/sim.log" 2>&1 &
+nohup $APPTAINER bash -c "$ROS_SETUP; ros2 launch simulation nav.launch.py world:=house gzclient:=False nav_params:=$FAST_NAV_PARAMS" > "$OUT/sim.log" 2>&1 &
 for i in $(seq 1 120); do [ "$(grep -c 'Managed nodes are active' "$OUT/sim.log")" -ge 2 ] && break; sleep 3; done
 sleep 10
 pkill -f "lib/rviz2/[r]viz2"  # rviz is useless headless and costs a lot of CPU
