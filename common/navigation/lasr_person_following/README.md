@@ -182,9 +182,6 @@ export SIM_MAX_SPEED=1.0; ./start_sim_stack.sh; FOLLOW_ARGS="follow_max_speed:=1
 ```
 Results (summary, CSV, plot) land in `$OUT` (default `/tmp/follow_eval`).
 
-> `start_sim_stack.sh` launches `simulation nav.launch.py`, which currently fails to load
-> (see the `simulation` README), so these tests do not run until that is fixed.
-
 * `scripted_person`: a person model (laser-visible) walks a scenario in
   `config/scenarios/` (S1 basic, S2 turns, S3 stop-and-go, S4 crossing distractor,
   S5 passing distractor, S6 sidestep + come back, S7 fast walker, S8 host walks off at
@@ -196,7 +193,7 @@ Results (summary, CSV, plot) land in `$OUT` (default `/tmp/follow_eval`).
 * `reset_episode`: puts the robot back at the start with Nav2 (Gazebo's `reset_world`
   breaks this sim's physics)
 
-The tests need `simulation` (house world, `nav_params` launch argument) and
+The tests need `simulation` (run with `world:=house`, `nav_params` launch argument) and
 `lasr_vision_yolo` (metre depth from the sim's 32FC1 camera; an older build divides it by
 1000 and puts every person at the camera) built from this branch. Sim quirks: the camera only renders if gzserver can reach the X display
 (hence the `/run/user` bind); `LIBGL_ALWAYS_SOFTWARE=1` without an NVIDIA GPU; the sim runs at

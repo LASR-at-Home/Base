@@ -11,6 +11,31 @@ imported directly:
 from lasr_skills import Say, GoToLocation, Detect3D
 ```
 
+A small state machine chaining three skills:
+
+```python
+import yasmin
+from lasr_skills import Say, PlayMotion, SafeGoToLocation
+
+sm = yasmin.StateMachine(outcomes=["succeeded", "failed"])
+sm.add_state(
+    "SAY_HELLO",
+    Say(text="Hello"),
+    transitions={"succeeded": "LOOK", "aborted": "failed", "canceled": "failed"},
+)
+sm.add_state(
+    "LOOK",
+    PlayMotion("look_left"),
+    transitions={"succeeded": "GO", "aborted": "failed", "canceled": "failed"},
+)
+sm.add_state(
+    "GO",
+    SafeGoToLocation(location_param="start_pose"),
+    transitions={"succeeded": "succeeded", "failed": "failed"},
+)
+outcome = sm()
+```
+
 ## Overview
 
 | Skill | Type | Outcomes | What it does |
